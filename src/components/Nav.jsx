@@ -1,74 +1,41 @@
 import Link from 'next/link'
-import { color, mono } from '../theme'
 
-const link = { fontFamily: mono, fontSize: 13, color: color.muted }
-
-// Every nav target except the résumé is a section of the home page, so the
-// links are bare fragments there. From any other route a bare `#work` points at
-// nothing on the current document — `hashBase="/"` sends them home first.
 export default function Nav({ hashBase = '' }) {
   return (
-    <nav
-      className="bp-nav bp-pad"
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 40,
-        padding: '18px 40px',
-        background: 'rgba(246,247,251,.9)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        borderBottom: `1px solid ${color.rule}`,
-      }}
-    >
-      <a
-        href={`${hashBase}#top`}
-        style={{
-          fontFamily: mono,
-          fontSize: 15,
-          fontWeight: 600,
-          color: color.ink,
-        }}
-      >
-        divyang.dev<span style={{ color: color.accent }}>_</span>
-      </a>
-      <div className="bp-navlinks">
-        <a href={`${hashBase}#work`} style={link}>
-          projects
+    <nav className="bp-nav">
+      <div className="wrap nav-inner">
+        <a href={`${hashBase}#top`} className="brand">
+          <svg
+            width="38"
+            height="32"
+            viewBox="0 0 19 16"
+            aria-hidden="true"
+            shapeRendering="crispEdges"
+          >
+            <path
+              fill="#749fff"
+              d="M7 14V11H9V8H11V5H13V3H15V6H16V8H17V11H19V14Z"
+            />
+            <path
+              fill="#2f3ad1"
+              d="M0 14V11H2V8H4V5H6V2H8V0H10V3H11V6H13V9H14V12H16V14Z"
+            />
+            <path fill="white" d="M5 8V6H7V4H8V2H9V5H10V7H11V9H9V8H8V7H7V8Z" />
+            <path fill="#19268a" d="M8 14V11H9V8H11V9H13V11H14V12H16V14Z" />
+          </svg>
+          divyang.dev
         </a>
-        <a href={`${hashBase}#experience`} style={link}>
-          experience
-        </a>
-        <a href={`${hashBase}#skills`} style={link}>
-          skills
-        </a>
-        <Link href="/resume" style={link}>
-          resume
-        </Link>
-        <a
-          href={`${hashBase}#contact`}
-          style={{
-            ...link,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 7,
-            color: '#fff',
-            background: color.accent,
-            padding: '8px 14px',
-            borderRadius: 20,
-          }}
-        >
-          <span
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: '50%',
-              background: '#7fe0b0',
-              display: 'inline-block',
-            }}
-          />
-          contact
-        </a>
+        <div className="bp-navlinks">
+          <a href={`${hashBase}#work`}>projects</a>
+          <a href={`${hashBase}#experience`}>experience</a>
+          <a href={`${hashBase}#skills`}>skills</a>
+          <Link href="/resume">
+            resume <span aria-hidden="true">↗</span>
+          </Link>
+          <a className="nav-contact" href={`${hashBase}#contact`}>
+            contact
+          </a>
+        </div>
       </div>
     </nav>
   )

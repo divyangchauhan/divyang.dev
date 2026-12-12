@@ -1,5 +1,3 @@
-import { color, kicker, mono } from '../theme'
-
 const groups = [
   {
     label: 'LANGUAGES',
@@ -29,62 +27,13 @@ const groups = [
 
 export default function Skills() {
   return (
-    <section
-      id="skills"
-      className="bp-shell bp-pad"
-      style={{ padding: '56px 40px 24px' }}
-    >
-      <div
-        style={{
-          borderBottom: `1px solid ${color.rule}`,
-          paddingBottom: 16,
-          marginBottom: 28,
-        }}
-      >
-        <div style={kicker()}>STACK &amp; DEPTH</div>
-        <h2
-          style={{
-            fontSize: 30,
-            fontWeight: 700,
-            margin: 0,
-            letterSpacing: '-.02em',
-          }}
-        >
-          What I actually work in
-        </h2>
-      </div>
-
-      <div className="bp-grid-3" style={{ marginBottom: 20 }}>
-        {groups.map(({ label, body }) => (
-          <div
-            key={label}
-            style={{
-              border: `1px solid ${color.rule}`,
-              borderRadius: 8,
-              background: color.surface,
-              padding: 22,
-            }}
-          >
-            <div
-              style={{
-                fontFamily: mono,
-                fontSize: 12,
-                color: color.accent,
-                marginBottom: 12,
-              }}
-            >
-              {label}
-            </div>
-            <p
-              style={{
-                fontSize: 15,
-                lineHeight: 1.7,
-                margin: 0,
-                color: color.bodyAlt,
-              }}
-            >
-              {body}
-            </p>
+    <section id="skills" className="wrap section">
+      <h2>Skills</h2>
+      <div className="skills-grid">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <h4>{group.label}</h4>
+            <p>{group.body}</p>
           </div>
         ))}
       </div>
