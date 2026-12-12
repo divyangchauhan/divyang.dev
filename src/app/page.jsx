@@ -1,4 +1,3 @@
-import { color, sans } from '../theme'
 import Nav from '../components/Nav'
 import Hero from '../components/Hero'
 import Projects from '../components/Projects'
@@ -55,18 +54,7 @@ const personSchema = {
 
 export default function Home() {
   return (
-    <div
-      id="dc-portfolio"
-      style={{
-        background: color.bg,
-        // blueprint grid: 28px ruling drawn straight onto the page ground
-        backgroundImage: `linear-gradient(${color.grid} 1px,transparent 1px),linear-gradient(90deg,${color.grid} 1px,transparent 1px)`,
-        backgroundSize: '28px 28px',
-        color: color.ink,
-        fontFamily: sans,
-        minHeight: '100vh',
-      }}
-    >
+    <div id="dc-portfolio">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}

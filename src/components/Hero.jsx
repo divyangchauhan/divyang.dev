@@ -1,88 +1,45 @@
-import { color, mono } from '../theme'
-
-const cta = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 8,
-  fontWeight: 600,
-  fontSize: 15,
-  padding: '13px 22px',
-  borderRadius: 6,
-}
-
 export default function Hero() {
   return (
-    <header
-      id="top"
-      className="bp-shell bp-pad"
-      style={{ padding: '88px 40px 64px' }}
-    >
-      <h1
-        style={{
-          fontSize: 'clamp(42px, 8.4vw, 76px)',
-          lineHeight: 1.02,
-          fontWeight: 700,
-          margin: '0 0 18px',
-          letterSpacing: '-.035em',
-        }}
-      >
-        Divyang Chauhan
-      </h1>
-      <div
-        style={{
-          fontSize: 'clamp(23px, 4vw, 31px)',
-          lineHeight: 1.22,
-          fontWeight: 600,
-          color: color.accent,
-          margin: '0 0 22px',
-          maxWidth: '42ch',
-          letterSpacing: '-.02em',
-          textWrap: 'balance',
-        }}
-      >
-        Principal Software Engineer · Backend &amp; Applied AI
-      </div>
-      <p
-        style={{
-          fontSize: 'clamp(17px, 2.2vw, 19px)',
-          lineHeight: 1.6,
-          color: color.body,
-          maxWidth: '66ch',
-          margin: '0 0 36px',
-        }}
-      >
-        Currently at NST Cyber. I build production backends, AI agents, and
-        evaluation systems, drawing on experience in security and cloud
-        infrastructure.
-      </p>
-      <div
-        style={{
-          display: 'flex',
-          gap: 14,
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
-        <a
-          href="#work"
-          style={{ ...cta, background: color.accent, color: '#fff' }}
-        >
-          View the work →
-        </a>
-        <a
-          href="mailto:divyang@divyang.dev"
-          style={{
-            ...cta,
-            border: `1px solid ${color.ruleAccent}`,
-            color: color.accent,
-            background: color.surface,
-          }}
-        >
-          divyang@divyang.dev
-        </a>
-        <span style={{ fontFamily: mono, fontSize: 13, color: color.faint }}>
-          India · remote · OSCP
-        </span>
+    <header id="top" className="hero">
+      <div className="wrap">
+        <div className="status">Currently at NST Cyber</div>
+        <h1>
+          Divyang Chauhan<span aria-hidden="true">.</span>
+        </h1>
+        <div className="role">
+          Principal Software Engineer{' '}
+          <span>
+            <b>· </b>Backend &amp; Applied AI
+          </span>
+        </div>
+        <p>
+          I build production backends, AI agents, and evaluation systems,
+          drawing on my experience in security and cloud infrastructure.
+        </p>
+        <div className="actions">
+          <a
+            className="action primary"
+            href="#work"
+            aria-label="View the work →"
+          >
+            View the work <span aria-hidden="true">↓</span>
+          </a>
+          <a className="action" href="mailto:divyang@divyang.dev">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4.5" width="20" height="15" rx="2.5" />
+              <path d="m3 6 9 7 9-7" />
+            </svg>
+            Email me
+          </a>
+        </div>
       </div>
     </header>
   )

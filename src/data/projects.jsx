@@ -9,17 +9,11 @@ export const projects = [
     id: 'pramana',
     name: 'Pramana',
     tags: ['ai', 'security'],
-    featured: true,
-    banner: 'CENTERPIECE',
-    meta: 'multi-agent smart-contract auditor · Python',
+    description:
+      'A multi-agent smart contract auditor that verifies each finding with an executable proof of concept.',
+    tech: ['Python', 'Foundry', 'Applied AI'],
     summary:
       'A three-agent auditor built on one thesis: a finding counts as real only when a proof-of-concept exploit actually executes. For every hypothesized vulnerability the system writes a Foundry test that triggers the exploit and runs it — if the test doesn’t pass, the finding doesn’t ship. False-positive rate becomes a mechanical outcome, not a judgment call.',
-    chips: [
-      '13/14 true positives',
-      '0 false positives',
-      'structural context isolation',
-      'offline CI corpus',
-    ],
     caseStudy: {
       heading: 'HOW IT WORKS',
       body: (
@@ -68,7 +62,9 @@ export const projects = [
     id: 'tarpan',
     name: 'Tarpan',
     tags: ['ai', 'distributed'],
-    meta: 'estate notification letter generator · TypeScript + Python',
+    description:
+      'An estate notification tool that turns a death certificate into tailored letters for 16 types of institutions.',
+    tech: ['TypeScript', 'Python', 'Distributed systems'],
     summary:
       'Reads a death certificate and produces the notification letters an executor has to send — sixteen institution types, from Social Security and the IRS down to streaming subscriptions, each with its own required format and enclosures. Four services across an async queue boundary, with SSNs encrypted at the application layer before they ever reach storage.',
     caseStudy: {
@@ -113,7 +109,9 @@ export const projects = [
     id: 'shruti',
     name: 'Shruti',
     tags: ['ai', 'platform', 'shipped'],
-    meta: 'local Windows dictation app · C# / .NET 8',
+    description:
+      'A private dictation app that transcribes speech locally and types into the active Windows app.',
+    tech: ['C#', '.NET 8', 'whisper.cpp'],
     storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
     summary:
       'Windows-native dictation that runs entirely on the machine. A global hotkey captures microphone audio, a bundled whisper.cpp build transcribes it with no network call, and the text lands in whichever window was focused before recording started. That last step is the hard one: inserting text reliably into arbitrary third-party applications, each with its own idea of how input arrives.',
@@ -153,7 +151,9 @@ export const projects = [
     id: 'mushak',
     name: 'Mushak',
     tags: ['platform', 'shipped'],
-    meta: 'Windows mouse utility for the MX Master 2S · Rust',
+    description:
+      'A Windows utility for customizing the MX Master 2S mouse with per-app profiles and button remapping.',
+    tech: ['Rust', 'Windows'],
     storeUrl: 'https://apps.microsoft.com/detail/9N40MGPD7DGV',
     summary:
       'A lightweight Windows replacement for Logitech Options+ for the MX Master 2S. Remaps buttons, controls SmartShift and DPI, and switches profiles with the active application. Written in Rust, with a system-tray process that keeps running and a native settings window that opens only when needed. Available on Microsoft Store and winget.',

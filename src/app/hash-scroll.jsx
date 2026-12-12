@@ -2,8 +2,7 @@
 
 import { useEffect } from 'react'
 
-// Breathing room between the sticky nav and the section heading, on the 28px
-// blueprint module the rest of the page is ruled to.
+// Breathing room between the sticky nav and the section heading.
 const hashSectionTopGap = 28
 
 function scrollToHash() {
