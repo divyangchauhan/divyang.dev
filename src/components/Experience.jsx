@@ -1,11 +1,9 @@
-import Link from 'next/link'
-
 const jobs = [
   {
     company: 'NST Cyber',
     dates: 'SEP 2026 – PRESENT',
     role: 'Principal Software Engineer',
-    body: 'Returned to NST Cyber as Principal Software Engineer in September 2026, following my earlier tenure as Software Engineer and Team Lead.',
+    body: 'Work across NST Cyber’s products and engineering teams on architecture, technical direction, engineering standards, and cross-team technical initiatives. Returned as Principal Software Engineer after my earlier tenure as Software Engineer and Team Lead.',
   },
   {
     company: 'Kleros',
@@ -30,7 +28,7 @@ export default function Experience() {
         <h2 aria-label="Experience · 5+ years building production systems">
           Experience
         </h2>
-        <Link href="/resume">View résumé →</Link>
+        <a href="/resume">View résumé →</a>
       </div>
       {jobs.map((job) => (
         <article className="job" key={job.dates}>

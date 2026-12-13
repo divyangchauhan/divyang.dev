@@ -32,9 +32,12 @@ function ProjectCard({ project, open, onToggle }) {
           <span key={item}>{item}</span>
         ))}
       </div>
-      {project.storeUrl && (
-        <a className="store" href={project.storeUrl}>
-          Available on Microsoft Store →
+      {(project.storeUrl || project.productLink) && (
+        <a
+          className="store"
+          href={project.storeUrl ?? project.productLink.href}
+        >
+          {project.productLink?.label ?? 'Available on Microsoft Store'} →
         </a>
       )}
       {open && (
@@ -95,7 +98,11 @@ export default function Projects() {
           />
         ))}
       </div>
-      <p className="more">Other projects · Jobsieve, Verdikt and DiffVouch</p>
+      <p className="more">
+        Other projects ·{' '}
+        <a href="https://github.com/divyangchauhan/Tarpan">Tarpan</a>, Jobsieve,
+        DiffVouch and Agent Skills
+      </p>
     </section>
   )
 }

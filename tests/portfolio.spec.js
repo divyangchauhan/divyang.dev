@@ -26,6 +26,8 @@ async function loadPortfolio(page) {
 }
 
 const cards = (page) => page.locator('#work article')
+const projectCard = (page, name) =>
+  cards(page).filter({ has: page.getByRole('heading', { name, exact: true }) })
 const cardTitles = (page) => page.locator('#work article h3')
 
 for (const viewport of viewports) {
@@ -43,8 +45,7 @@ for (const viewport of viewports) {
 
     // Expand the widest case study — the two-column grid is the likeliest
     // source of horizontal overflow on narrow screens.
-    await cards(page)
-      .first()
+    await projectCard(page, 'Cooperative Ledger')
       .getByRole('button', { name: 'Read case study →' })
       .click()
     await expect(page.getByText('HOW IT WORKS')).toBeVisible()
@@ -64,26 +65,36 @@ test('work filters narrow the card list by tag', async ({ page }) => {
   await loadPortfolio(page)
 
   await expect(cardTitles(page)).toHaveText([
-    'Pramana',
-    'Tarpan',
     'Shruti',
     'Mushak',
+    'Cooperative Ledger',
+    'Assure',
+  ])
+
+  await page.getByRole('button', { name: 'Distributed' }).click()
+  await expect(cardTitles(page)).toHaveText(['Assure'])
+
+  await page.getByRole('button', { name: 'Shipped' }).click()
+  await expect(cardTitles(page)).toHaveText([
+    'Shruti',
+    'Mushak',
+    'Cooperative Ledger',
+    'Assure',
+  ])
+
+  await page.getByRole('button', { name: 'Platform', exact: true }).click()
+  await expect(cardTitles(page)).toHaveText([
+    'Shruti',
+    'Mushak',
+    'Cooperative Ledger',
+    'Assure',
   ])
 
   await page.getByRole('button', { name: 'Security' }).click()
-  await expect(cardTitles(page)).toHaveText(['Pramana'])
-
-  await page.getByRole('button', { name: 'Distributed' }).click()
-  await expect(cardTitles(page)).toHaveText(['Tarpan'])
-
-  await page.getByRole('button', { name: 'Shipped' }).click()
-  await expect(cardTitles(page)).toHaveText(['Shruti', 'Mushak'])
-
-  await page.getByRole('button', { name: 'Platform', exact: true }).click()
-  await expect(cardTitles(page)).toHaveText(['Shruti', 'Mushak'])
+  await expect(cardTitles(page)).toHaveText(['Assure'])
 
   await page.getByRole('button', { name: 'Applied AI' }).click()
-  await expect(cardTitles(page)).toHaveCount(3)
+  await expect(cardTitles(page)).toHaveText(['Shruti'])
 
   const allButton = page.getByRole('button', { name: 'All', exact: true })
   await allButton.click()
@@ -95,29 +106,29 @@ test('case studies expand one at a time', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await loadPortfolio(page)
 
-  const pramana = cards(page).first()
-  const tarpan = cards(page).nth(1)
-  const pramanaToggle = pramana.getByRole('button')
-  const tarpanToggle = tarpan.getByRole('button')
+  const ledger = projectCard(page, 'Cooperative Ledger')
+  const assure = projectCard(page, 'Assure')
+  const ledgerToggle = ledger.getByRole('button')
+  const assureToggle = assure.getByRole('button')
 
-  await expect(pramanaToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByText('HOW IT WORKS')).toHaveCount(0)
 
-  await pramanaToggle.click()
-  await expect(pramanaToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(pramanaToggle).toHaveText('Close ×')
-  await expect(pramana.getByText('BY THE NUMBERS')).toBeVisible()
-  await expect(pramana.getByText('Eval corpus')).toBeVisible()
+  await ledgerToggle.click()
+  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(ledgerToggle).toHaveText('Close ×')
+  await expect(ledger.getByText('STACK & WORKFLOW')).toBeVisible()
+  await expect(ledger.getByText('Recovery', { exact: true })).toBeVisible()
 
   // Opening another card closes the first.
-  await tarpanToggle.click()
-  await expect(tarpanToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(pramanaToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('THE ASYNC BOUNDARY')).toBeVisible()
+  await assureToggle.click()
+  await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByText('REBUILDING FOR MULTI-TENANCY')).toBeVisible()
 
-  await tarpanToggle.click()
-  await expect(tarpanToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('THE ASYNC BOUNDARY')).toHaveCount(0)
+  await assureToggle.click()
+  await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByText('REBUILDING FOR MULTI-TENANCY')).toHaveCount(0)
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -133,7 +144,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     page.getByRole('heading', { level: 1, name: 'Divyang Chauhan' }),
   ).toBeVisible()
   await expect(
-    page.getByText('Principal Software Engineer · Backend & Applied AI', {
+    page.locator('#top').getByText('Principal Software Engineer', {
       exact: true,
     }),
   ).toBeVisible()
@@ -142,15 +153,31 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await expect(page).toHaveURL(/#work$/)
   await expect(page.locator('#work')).toBeInViewport()
 
-  await page.locator('#work article').first().getByRole('button').click()
+  await projectCard(page, 'Cooperative Ledger').getByRole('button').click()
   await expect(
-    page.getByRole('link', { name: /github\.com\/divyangchauhan\/Pramana/ }),
-  ).toHaveAttribute('href', 'https://github.com/divyangchauhan/Pramana')
+    page.getByRole('link', {
+      name: /github\.com\/divyangchauhan\/cooperative-ledger/,
+    }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/divyangchauhan/cooperative-ledger',
+  )
 
-  await page.locator('#work article').nth(1).getByRole('button').click()
   await expect(
-    page.getByRole('link', { name: /github\.com\/divyangchauhan\/Tarpan/ }),
-  ).toHaveAttribute('href', 'https://github.com/divyangchauhan/Tarpan')
+    projectCard(page, 'Assure').getByRole('link', {
+      name: /View NST Platform/,
+    }),
+  ).toHaveAttribute('href', 'https://www.nstcyber.ai/nst-platform')
+  await expect(page.getByRole('link', { name: 'Tarpan' })).toHaveAttribute(
+    'href',
+    'https://github.com/divyangchauhan/Tarpan',
+  )
+
+  await expect(
+    projectCard(page, 'Cooperative Ledger').getByRole('link', {
+      name: 'Available on Microsoft Store →',
+    }),
+  ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
   const experience = page.locator('#experience')
   await expect(
@@ -428,6 +455,32 @@ for (const viewport of [
   })
 }
 
+for (const id of ['work', 'experience', 'skills']) {
+  test(`browser Back from the résumé restores #${id} below the nav`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await loadPortfolio(page)
+    await page.locator(`.bp-navlinks a[href="#${id}"]`).click()
+    const heading = page.locator(`#${id} h2`)
+    await expect(heading).toBeInViewport()
+    await page.getByRole('link', { name: 'resume', exact: true }).click()
+    await expect(page.locator('.bp-sheet')).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(`/#${id}`)
+    await expect(heading).toBeInViewport()
+    await expect(async () => {
+      const gap = await heading.evaluate(
+        (node) =>
+          node.getBoundingClientRect().top -
+          document.querySelector('.bp-nav').getBoundingClientRect().bottom,
+      )
+      expect(gap).toBeGreaterThanOrEqual(0)
+      expect(gap).toBeLessThan(120)
+    }).toPass({ timeout: 3000 })
+  })
+}
+
 test('résumé route renders, links back, and strips chrome for print', async ({
   page,
 }) => {
@@ -464,7 +517,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
     'Principal Software Engineer at NST Cyber with 5+ years of experience building and owning production backend systems, multi-tenant SaaS, cloud infrastructure, and platform migrations,',
   )
   await expect(sheet).toContainText(
-    'Designed provider-neutral three agent system with context isolation and tool usage that produces executable PoC',
+    'Built an offline Windows ledger for membership dues, loans, and savings using C#, WPF, and SQLite',
   )
   await expect(sheet).toContainText(
     'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients',

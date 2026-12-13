@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 export default function Nav({ hashBase = '' }) {
   return (
     <nav className="bp-nav">
@@ -29,9 +27,9 @@ export default function Nav({ hashBase = '' }) {
           <a href={`${hashBase}#work`}>projects</a>
           <a href={`${hashBase}#experience`}>experience</a>
           <a href={`${hashBase}#skills`}>skills</a>
-          <Link href="/resume">
+          <a href="/resume">
             resume <span aria-hidden="true">↗</span>
-          </Link>
+          </a>
           <a className="nav-contact" href={`${hashBase}#contact`}>
             contact
           </a>
