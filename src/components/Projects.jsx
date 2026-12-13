@@ -100,8 +100,10 @@ export default function Projects() {
       </div>
       <p className="more">
         Other projects ·{' '}
-        <a href="https://github.com/divyangchauhan/Tarpan">Tarpan</a>, Jobsieve,
-        DiffVouch and Agent Skills
+        <a href="https://github.com/divyangchauhan/Tarpan">Tarpan</a>,{' '}
+        <a href="https://github.com/divyangchauhan/jobsieve">Jobsieve</a>,{' '}
+        <a href="https://github.com/divyangchauhan/DiffVouch">DiffVouch</a> and{' '}
+        <a href="https://github.com/divyangchauhan/dstack">Agent Skills</a>
       </p>
     </section>
   )

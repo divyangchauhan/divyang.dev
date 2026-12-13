@@ -216,7 +216,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Divyang Chauhan, Principal Software Engineer at NST Cyber, building production backends and applied AI systems with executable verification and reproducible evals.',
+    'Divyang Chauhan, Principal Software Engineer. I build software, from backend systems and cloud infrastructure to everyday desktop tools.',
   )
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
@@ -248,7 +248,7 @@ test('icons, manifest, and crawler files are served and consistent', async ({
     '/robots.txt',
     '/sitemap.xml',
     '/indexnow-key.txt',
-    '/og-image-2026-09.png',
+    '/og-image-2026-12.png',
     '/assets/Divyang-Chauhan-Resume.pdf',
   ]
 
@@ -334,14 +334,14 @@ test('each route serves its own metadata in the raw HTML', async ({
     ['resume', resume],
   ]) {
     expect(route.meta['og:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-09.png',
+      'https://www.divyang.dev/og-image-2026-12.png',
     )
     expect(route.meta['og:image:width'], name).toBe('1200')
     expect(route.meta['og:image:height'], name).toBe('630')
     expect(route.meta['og:site_name'], name).toBe('Divyang Chauhan')
     expect(route.meta['twitter:card'], name).toBe('summary_large_image')
     expect(route.meta['twitter:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-09.png',
+      'https://www.divyang.dev/og-image-2026-12.png',
     )
   }
 
@@ -394,7 +394,7 @@ test('the social card matches the dimensions its meta tags declare', async ({
 }) => {
   await loadPortfolio(page)
 
-  const response = await page.request.get('/og-image-2026-09.png')
+  const response = await page.request.get('/og-image-2026-12.png')
   expect(response.headers()['content-type']).toBe('image/png')
 
   // Width and height live in the PNG's IHDR chunk, bytes 16-23.

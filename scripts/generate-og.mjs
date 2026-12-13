@@ -1,19 +1,7 @@
-// Regenerates public/og-image-2026-09.png, the 1200x630 card that Discord, X, Slack and
-// LinkedIn render when the site is shared — run `pnpm og` after changing the
-// hero copy or the design tokens.
-//
-// The card is laid out in HTML and screenshotted with Chromium via Playwright,
-// so it is built from the same tokens as the site rather than traced by hand;
-// the copy below is lifted verbatim from src/components/Hero.jsx. IBM Plex is
-// loaded straight off disk from @fontsource, which keeps the render both
-// offline and byte-identical to what the site serves.
-//
-// The blueprint module is doubled to 56px here. A social card is displayed at
-// roughly 500px wide, so the site's 28px ruling would land near 12px and read
-// as noise; at 56px it still reads as ruling once scaled down.
-import { writeFileSync } from 'node:fs'
+// Run pnpm og after changing the hero or the social image URL.
+import { readFileSync } from 'node:fs'
+import { openGraphImages } from '../src/app/site-metadata.js'
 import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
 import { color } from '../src/theme.js'
 
@@ -21,10 +9,15 @@ const require = createRequire(import.meta.url)
 
 const face = (family, weight, file) => `@font-face{
   font-family:'${family}';font-style:normal;font-weight:${weight};
-  src:url('${pathToFileURL(require.resolve(file)).href}') format('woff2');
+  src:url('data:font/woff2;base64,${readFileSync(require.resolve(file), 'base64')}') format('woff2');
 }`
 
 const fonts = [
+  face(
+    'IBM Plex Sans',
+    400,
+    '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2',
+  ),
   face(
     'IBM Plex Sans',
     600,
@@ -42,67 +35,49 @@ const fonts = [
   ),
 ].join('\n')
 
+const { url, width, height } = openGraphImages[0]
+const landscape = readFileSync('public/assets/range.png', 'base64')
 const html = `<!doctype html><meta charset="utf-8"><style>
 ${fonts}
-*{margin:0;padding:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden}
-.card{
-  position:relative;width:1200px;height:630px;padding:76px 80px;
-  display:flex;flex-direction:column;
-  background:${color.bg};
-  background-image:
-    linear-gradient(${color.grid} 1px,transparent 1px),
-    linear-gradient(90deg,${color.grid} 1px,transparent 1px);
-  background-size:56px 56px;
-  font-family:'IBM Plex Sans',sans-serif;color:${color.ink};
-}
-/* A hairline inset frame, the way a drawing sits inside its sheet. */
-.frame{position:absolute;inset:28px;border:1px solid ${color.rule};pointer-events:none}
-.pill{
-  align-self:flex-start;display:inline-flex;align-items:center;gap:13px;
-  font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:20px;
-  letter-spacing:.1em;color:${color.accent};
-  border:1px solid ${color.ruleAccent};background:${color.tint};
-  padding:11px 22px;border-radius:32px;margin-bottom:44px;
-}
-.dot{width:11px;height:11px;border-radius:50%;background:${color.accent}}
-h1{font-size:104px;line-height:1;font-weight:700;letter-spacing:-.035em;margin-bottom:26px}
-.lede{
-  font-size:41px;line-height:1.22;font-weight:600;letter-spacing:-.02em;
-  color:${color.accent};max-width:23ch;text-wrap:balance;
-}
-footer{
-  margin-top:auto;padding-top:30px;border-top:1px solid ${color.rule};
-  display:flex;justify-content:space-between;align-items:baseline;
-  font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:22px;
-  letter-spacing:.08em;
-}
-.url{color:${color.ink}}
-.url span{color:${color.accent}}
-/* One step darker than the site's faint token, which is too light to
-   survive the downscale to a thumbnail. */
-.meta{color:${color.muted};letter-spacing:.06em}
+*{margin:0;box-sizing:border-box}
+body{background:#f8faff;color:${color.ink};font-family:'IBM Plex Sans',sans-serif;padding:64px 70px}
+img{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated;
+  mask-image:linear-gradient(90deg,transparent 20%,#0001 40%,#0003 52%,black 69%)}
+header{display:flex;align-items:center;gap:14px;font:600 28px 'IBM Plex Mono';letter-spacing:-.05em}
+h1{font-size:83px;line-height:1.08;letter-spacing:-.063em;margin:112px 0 16px -4px}
+h2{font-size:37px;line-height:1.2;font-weight:600;letter-spacing:-.028em;color:${color.accent}}
+p{margin-top:32px;max-width:545px;font-size:29px;line-height:1.42;color:${color.bodyAlt};text-wrap:balance}
 </style>
-<div class="card">
-  <div class="frame"></div>
-  <div class="pill"><span class="dot"></span>BACKEND · APPLIED AI · AGENTIC SYSTEMS</div>
-  <h1>Divyang Chauhan</h1>
-  <div class="lede">Applied AI engineer building systems you can measure, verify, and ship.</div>
-  <footer>
-    <span class="url">divyang.dev<span>_</span></span>
-    <span class="meta">India · remote · OSCP</span>
-  </footer>
-</div>`
+<img src="data:image/png;base64,${landscape}" alt="">
+<header><svg
+            width="48"
+            height="40"
+            viewBox="0 0 19 16"
+            aria-hidden="true"
+            shapeRendering="crispEdges"
+          >
+            <path
+              fill="#749fff"
+              d="M7 14V11H9V8H11V5H13V3H15V6H16V8H17V11H19V14Z"
+            />
+            <path
+              fill="#2f3ad1"
+              d="M0 14V11H2V8H4V5H6V2H8V0H10V3H11V6H13V9H14V12H16V14Z"
+            />
+            <path fill="white" d="M5 8V6H7V4H8V2H9V5H10V7H11V9H9V8H8V7H7V8Z" />
+            <path fill="#19268a" d="M8 14V11H9V8H11V9H13V11H14V12H16V14Z" />
+          </svg>divyang.dev</header>
+<h1>Divyang Chauhan</h1>
+<h2>Principal Software Engineer</h2>
+<p>I build software, from backend systems and cloud infrastructure to everyday desktop tools.</p>`
 
 const browser = await chromium.launch()
-const page = await browser.newPage({
-  viewport: { width: 1200, height: 630 },
-  deviceScaleFactor: 1,
-})
-
-await page.setContent(html)
-await page.evaluate(() => document.fonts.ready)
-
-writeFileSync('public/og-image-2026-09.png', await page.screenshot())
-await browser.close()
-console.log('wrote public/og-image-2026-09.png')
+try {
+  const page = await browser.newPage({ viewport: { width, height } })
+  await page.setContent(html)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: 'public' + url })
+  console.log('wrote public' + url)
+} finally {
+  await browser.close()
+}
