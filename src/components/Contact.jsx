@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 const links = [
   {
     label: 'GitHub',
@@ -31,9 +29,9 @@ export default function Contact() {
             </a>
           </div>
           <div className="social">
-            <Link href="/resume">
+            <a href="/resume">
               Résumé <span>↗</span>
-            </Link>
+            </a>
             {links.map((link) => (
               <a key={link.label} href={link.href}>
                 {link.label} <span>↗</span>

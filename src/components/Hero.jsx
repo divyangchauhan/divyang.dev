@@ -2,19 +2,11 @@ export default function Hero() {
   return (
     <header id="top" className="hero">
       <div className="wrap">
-        <div className="status">Currently at NST Cyber</div>
-        <h1>
-          Divyang Chauhan<span aria-hidden="true">.</span>
-        </h1>
-        <div className="role">
-          Principal Software Engineer{' '}
-          <span>
-            <b>· </b>Backend &amp; Applied AI
-          </span>
-        </div>
+        <h1>Divyang Chauhan</h1>
+        <div className="role">Principal Software Engineer</div>
         <p>
-          I build production backends, AI agents, and evaluation systems,
-          drawing on my experience in security and cloud infrastructure.
+          I build software, from backend systems and cloud infrastructure to
+          everyday desktop tools.
         </p>
         <div className="actions">
           <a

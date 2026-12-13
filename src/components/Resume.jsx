@@ -30,11 +30,10 @@ function Bullets({ items }) {
 
 const projects = [
   {
-    title:
-      'Pramana: Multi-agent smart-contract vulnerability scanner & evaluation harness',
+    title: 'Cooperative Ledger: Offline cooperative finance application',
     bullets: [
-      'Designed provider-neutral three agent system with context isolation and tool usage that produces executable PoC',
-      'Built an eval harness covering 14 labeled vulnerabilities in 11 classes with patched negative control, with baselines and cost/latency tracking. Benchmarked the agents; best runs found 13/14 vulnerabilities with 0 false positive',
+      'Built an offline Windows ledger for membership dues, loans, and savings using C#, WPF, and SQLite',
+      'Separated financial rules from the desktop UI; implemented dated policies, repeat-safe posting, Excel imports with balance previews and conflict checks, and validated backup recovery',
     ],
   },
   {
@@ -139,8 +138,8 @@ export default function Resume() {
         >
           ← back to site
         </Link>
-        {/* The maintained PDF, rather than window.print() — a recruiter gets the
-            typeset original instead of whatever their print dialog produces. */}
+        {/* The PDF is exported from this résumé with print styles and bundled fonts.
+            Regenerate it when the résumé content changes. */}
         <a
           href="/assets/Divyang-Chauhan-Resume.pdf"
           download
