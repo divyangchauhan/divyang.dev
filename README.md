@@ -71,7 +71,9 @@ Pushes to `master` deploy to production at
 project predates the Next.js migration, and a preset set on the project wins
 over auto-detection, so without it the build looks for a Vite `dist/`.
 
-No environment variables required.
+No environment variables are required locally. Web Analytics is enabled only
+when Vercel sets `VERCEL=1` at build time; local production builds do not
+request Vercel-only endpoints.
 
 After Vercel reports a successful Production deployment, the
 `Notify IndexNow` GitHub workflow submits every URL in `public/sitemap.xml` to
@@ -87,7 +89,7 @@ src/
   components/           # the sections each route composes
   data/                 # project copy and case studies
   theme.js              # design tokens (colours, type, the section kicker)
-  index.css             # document chrome + responsive rules only
+  index.css             # portfolio styles, responsive layouts, and print rules
 public/                 # static assets, served from the site root
 scripts/                # asset generators (see above)
 tests/                  # playwright spec
@@ -95,12 +97,10 @@ tests/                  # playwright spec
 
 ## Conventions worth knowing
 
-**Design tokens live in `theme.js`, and component styling stays inline.** That
-mirrors the Blueprint handoff the site was built from. `index.css` carries only
-what inline styles cannot express: document chrome, print rules, and the
-responsive layout the fixed-width handoff had no way to describe. A value that
-needs to change at a breakpoint has to be in a class — an inline style outranks
-any media query.
+**Preserve the existing design system.** Portfolio styles and CSS tokens live in
+`src/index.css`; the résumé, 404 page, and social-card generator also use
+`src/theme.js`. Keep responsive and print overrides in CSS, where inline styles
+cannot override them.
 
 **Next merges metadata shallowly.** A page exporting its own `openGraph` or
 `twitter` object replaces the layout's rather than merging into it, silently

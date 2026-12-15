@@ -8,6 +8,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 
 import '../index.css'
+import { env } from 'node:process'
 import {
   openGraphImages,
   siteDescription,
@@ -56,7 +57,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         {children}
-        <Analytics />
+        {env.VERCEL === '1' && <Analytics />}
       </body>
     </html>
   )
