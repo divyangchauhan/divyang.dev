@@ -39,7 +39,7 @@ for (const viewport of viewports) {
     await projectCard(page, 'Cooperative Ledger')
       .getByRole('button', { name: 'Read case study →' })
       .click()
-    await expect(page.getByText('HOW IT WORKS')).toBeVisible()
+    await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toBeVisible()
 
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -103,23 +103,23 @@ test('case studies expand one at a time', async ({ page }) => {
   const assureToggle = assure.getByRole('button')
 
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('HOW IT WORKS')).toHaveCount(0)
+  await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
 
   await ledgerToggle.click()
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(ledgerToggle).toHaveText('Close ×')
-  await expect(ledger.getByText('STACK & WORKFLOW')).toBeVisible()
-  await expect(ledger.getByText('Recovery', { exact: true })).toBeVisible()
+  await expect(ledger.getByText('STACK & FACTS')).toBeVisible()
+  await expect(ledger.getByText('Hosting cost', { exact: true })).toBeVisible()
 
   // Opening another card closes the first.
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('REBUILDING FOR MULTI-TENANCY')).toBeVisible()
+  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toBeVisible()
 
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('REBUILDING FOR MULTI-TENANCY')).toHaveCount(0)
+  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toHaveCount(0)
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
