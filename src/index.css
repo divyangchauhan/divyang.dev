@@ -51,20 +51,11 @@ button:focus-visible {
   }
   * {
     transition-duration: 0.01ms !important;
-  }
-  /* A blinking terminal cursor is decoration, and it never stops on its own —
-   * exactly the kind of motion this query exists to switch off. */
-  * {
     animation: none !important;
   }
 }
 
 /* ---------------------------------------------------------------- layout */
-
-.bp-shell {
-  max-width: 1120px;
-  margin: 0 auto;
-}
 
 .bp-pad {
   padding-left: 40px;
@@ -124,9 +115,6 @@ button:focus-visible {
 }
 .bp-metric:last-child {
   border-bottom: 0;
-}
-.bp-metric > span:last-child {
-  text-align: right;
 }
 
 /* Case-study prose column. */
@@ -354,7 +342,6 @@ button:focus-visible {
 .bp-navlinks,
 .actions,
 .action,
-.status,
 .project-head,
 .tags,
 .section-head,
@@ -425,20 +412,6 @@ button:focus-visible {
 }
 .hero .wrap {
   padding-block: clamp(70px, 6.4vw, 104px);
-}
-.status {
-  gap: 11px;
-  font: 400 14px var(--mono);
-  color: var(--text);
-}
-.status::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: #1aa46e;
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px #dff5ec;
-  margin-left: 4px;
 }
 .hero h1 {
   font-size: clamp(48px, 5.48vw, 80px);
@@ -700,12 +673,6 @@ h4 {
   }
 }
 @media (max-width: 850px) {
-  .role span {
-    display: block;
-  }
-  .role b {
-    display: none;
-  }
   .hero p {
     max-width: 52%;
   }
@@ -770,9 +737,6 @@ h4 {
   }
   .role {
     font-size: 20px;
-  }
-  .status {
-    font-size: 13px;
   }
   .actions {
     gap: 10px;
