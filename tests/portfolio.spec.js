@@ -502,13 +502,13 @@ test('résumé route renders, links back, and strips chrome for print', async ({
       ).size
     })
   expect(await lineCount(sheet.locator(':scope > p'))).toBe(3)
-  expect(await lineCount(sheet.locator('li').first())).toBe(1)
+  expect(await lineCount(sheet.locator('li').first())).toBe(2)
   expect(await lineCount(sheet.locator('.bp-resume-skills p').first())).toBe(1)
   await expect(sheet).toContainText(
     'Principal Software Engineer at NST Cyber with 5+ years of experience building and owning production backend systems, multi-tenant SaaS, cloud infrastructure, and platform migrations,',
   )
   await expect(sheet).toContainText(
-    'Built an offline Windows ledger for membership dues, loans, and savings using C#, WPF, and SQLite',
+    'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo',
   )
   await expect(sheet).toContainText(
     'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients',
