@@ -4,7 +4,7 @@ const jobs = [
     dates: 'SEP 2026 – PRESENT · REMOTE',
     role: 'Principal Software Engineer',
     stack: 'AWS · Kubernetes · Terraform · Ansible · Helm · RabbitMQ',
-    body: 'Own platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo. Re-architected Nuclei scan execution around signed RabbitMQ jobs and worker fleets with live CPU/memory admission control across 5 hosts. Eliminated roughly 20 monthly Airflow PostgreSQL crashes and led reliability improvements across 3 scan engines and 18 workers. Built reusable Terraform foundations for Diablo and Ifrit, recovered scanner images across 107 ECR repos, and standardized engineering across 90+ repositories.',
+    body: 'Own platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo. Re-architected Nuclei scan execution around signed RabbitMQ jobs and worker fleets with live CPU/memory admission control across 5 hosts. Eliminated roughly 20 monthly Airflow PostgreSQL crashes and led reliability improvements across 3 scan engines and 18 workers. Built reusable Terraform foundations for Diablo and Ifrit and standardized engineering across 90+ repositories.',
   },
   {
     company: 'Kleros',

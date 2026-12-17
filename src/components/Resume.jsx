@@ -63,7 +63,7 @@ const experience = [
       'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo; unified Terraform, Ansible, and Helm into a shared infra repo and decoupled Assure CI/CD deploys from Terraform',
       'Re-architected scan execution to offload Nuclei workloads from AWS to Contabo worker fleets via signed RabbitMQ jobs, adding live CPU/memory admission control across 5 hosts and decoupling TSM pipelines',
       'Eliminated ~20/month production Airflow PostgreSQL crashes by isolating databases on dedicated 16 GiB EKS Karpenter nodes, raising memory limits, and fixing session pooling and health checks',
-      'Led reliability overhaul across 3 scan engines to eliminate silent failures and Nuclei OOMs across 18 workers; resolved scanner image loss across 107 ECR repos with lifecycle remediation and pinned-digest recovery',
+      'Led reliability overhaul across 3 scan engines to eliminate silent failures and Nuclei OOMs across 18 workers',
       'Built reusable, zero-drift AWS Terraform foundations for Diablo and Ifrit; standardized engineering across 90+ repos via Pants monorepos, an ORM/ODM audit, and shared agent tooling',
     ],
   },
