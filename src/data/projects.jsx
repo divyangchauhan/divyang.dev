@@ -6,36 +6,41 @@ export const projects = [
     name: 'Shruti',
     tags: ['ai', 'platform', 'shipped'],
     description:
-      'A Windows dictation app with local transcription, optional on-device AI cleanup, and insertion into the active app.',
-    tech: ['C#', '.NET 8', 'whisper.cpp'],
+      'A local Windows dictation app with on-device transcription, LLM cleanup, and accent-aware models.',
+    tech: ['C#', '.NET 8', 'whisper.cpp', 'llama.cpp'],
     storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
     summary:
-      'Windows-native dictation that runs entirely on the machine. A global hotkey captures microphone audio, a bundled whisper.cpp build transcribes it with no network call, and the text lands in whichever window was focused before recording started. That last step is the hard one: inserting text reliably into arbitrary third-party applications, each with its own idea of how input arrives.',
+      'I liked Wispr Flow a lot — unlike Windows Voice Access, it doesn’t just dump raw speech-to-text, it actually cleans up and formats what you say. I didn’t want a subscription for something open-weight models can run locally, so I built an open-source replacement I daily-drive myself.',
     caseStudy: {
-      heading: 'TEXT INSERTION',
+      heading: 'NATIVE STACK & REAL-WORLD BUGS',
       body: (
         <>
           <p>
-            Shruti records which window held focus before recording began, then
-            picks an insertion strategy for that target: simulated keystrokes
-            where they work, clipboard paste where they don&rsquo;t, and
-            different key combinations for terminals than for editors. Modifier
-            keys are cleared first, because the hotkey could overlap a Windows
-            shortcut and could swallow the input.
+            I wrote it in C# and WinUI 3 instead of Electron or Tauri to keep
+            memory low, get a native Windows feel, and talk directly to Win32
+            for global hotkeys, focus tracking, and text insertion into
+            third-party apps. Transcription runs locally across whisper.cpp,
+            OpenVINO, and CrispASR so you can pick models that actually work for
+            your accent — native English, South Asian, or East Asian — followed
+            by a local llama.cpp pass that fixes punctuation and sentence
+            structure.
           </p>
           <p>
-            The workflow now includes preview-before-insert and copy-only modes,
-            searchable local history, a personal dictionary, and spoken
-            snippets. Optional AI cleanup also runs on the device; models are
-            downloaded and verified locally before use.
+            The nastiest bug I hit wasn&rsquo;t AI — it was Horizon Zero Dawn.
+            While Shruti sat in the background, its floating mic pill ran a 960
+            ms timer calling SetWindowPos(HWND_TOPMOST), which kept pulling the
+            pill over fullscreen games and minimizing them. Setting topmost once
+            on show, skipping no-op bounds updates, and passing SWP_NOZORDER on
+            resize fixed it.
           </p>
         </>
       ),
-      asideHeading: 'STACK & SCALE',
-      stack: 'C# / .NET 8 · WinUI 3 · WASAPI · whisper.cpp · OpenVINO · SQLite',
+      asideHeading: 'STACK & FACTS',
+      stack:
+        'C# / .NET 8 · WinUI 3 · WASAPI · Silero VAD · whisper.cpp · CrispASR · llama.cpp · OpenVINO · SQLite',
       metrics: [
-        ['Inference', 'Local transcription + optional cleanup'],
-        ['Modes', 'Auto-insert · preview · copy-only'],
+        ['Inference', 'Local ASR + local LLM cleanup'],
+        ['Models', 'Accent-aware (native, South Asian, East Asian)'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Shruti',
@@ -48,41 +53,39 @@ export const projects = [
     name: 'Mushak',
     tags: ['platform', 'shipped'],
     description:
-      'A Windows utility for Logitech HID++ mice, with capability-aware controls, per-app profiles, and button remapping.',
-    tech: ['Rust', 'Windows'],
+      'A ~1.5 MB Rust utility for Logitech MX mice — button remapping, SmartShift, DPI, and per-app profiles without Logi Options+.',
+    tech: ['Rust', 'Windows', 'HID++ 2.0'],
     storeUrl: 'https://apps.microsoft.com/detail/9N40MGPD7DGV',
     summary:
-      'A lightweight Windows utility for Logitech HID++ mice. Remaps buttons, controls SmartShift and DPI, and switches profiles with the active application. Written in Rust, with a system-tray process that keeps running and a native settings window that opens only when needed. Available on Microsoft Store, winget, and Scoop.',
+      'Logi Options+ eats over 1 GB of RAM just to configure a mouse. I wanted the same core controls in a few megabytes, so I wrote my own HID++ 2.0 utility in Rust instead of C# specifically to keep the footprint tiny.',
     caseStudy: {
-      heading: 'RESIDENT PROCESS & DEVICE CONTROL',
+      heading: 'TWO PROCESSES & THE SCROLL-WHEEL BUG',
       body: (
         <>
           <p>
-            The always-on process runs a Win32 message pump with separate
-            workers for mouse hooks, keystroke injection, and HID++ device
-            control. The settings window runs in a separate process, so its GUI
-            and GPU resources are released when the window closes. Settings are
-            shared through a TOML file, and the resident process publishes
-            device status for the window to read.
+            The resident tray daemon handles Win32 hooks, keystroke injection,
+            and raw HID++ 2.0 calls in about 1.5 MB of idle RAM. The settings UI
+            (ply-engine / OpenGL) runs as a separate process, so closing the
+            window actually frees its GUI and GPU memory. It supports the MX
+            Master lineup (original through MX Master 4, plus MX Vertical) — not
+            full Options+ parity yet, but the hardware features work.
           </p>
           <p>
-            Mushak discovers the connected mouse and exposes controls based on
-            its reported capabilities. Support has expanded beyond the MX Master
-            2S to more MX models and connection types; physical validation of
-            the added paths is still pending. Thumb-button gestures use diverted
-            raw mouse motion to distinguish taps from directional swipes. On
-            connection, unused button diverts are restored to native reporting
-            so settings left behind by other software do not disable those
-            buttons.
+            The most annoying real-world bug was the scroll wheel. Stopping a
+            scroll would trigger a tiny reverse tick from normal hand movement
+            or lifting a finger off the wheel, causing constant scroll-backs.
+            Filtering out those micro-recoil ticks in the hook pipeline fixed
+            it. On connect, Mushak also resets leftover button diverts from
+            other software so unused buttons don&rsquo;t stay dead.
           </p>
         </>
       ),
-      asideHeading: 'STACK & DEVICE',
+      asideHeading: 'STACK & FACTS',
       stack: 'Rust · Win32 · HID++ 2.0 · Ply / OpenGL · TOML',
       metrics: [
-        ['Devices', 'Logitech HID++ 2.0'],
-        ['Controls', 'Device-reported capabilities'],
-        ['Platform', 'Windows 10 / 11 · x64'],
+        ['Idle RAM', '~1.5 MB (resident daemon)'],
+        ['Devices', 'MX Master 1–4 · MX Vertical'],
+        ['Distribution', 'Microsoft Store · winget · Scoop'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Mushak',
@@ -95,35 +98,39 @@ export const projects = [
     name: 'Cooperative Ledger',
     tags: ['platform', 'shipped'],
     description:
-      'An offline Windows ledger for cooperative banks, covering membership dues, loans, and member savings.',
+      'An offline Windows ledger for a small cooperative bank — membership dues, loans, savings, shares, and Excel migration.',
     tech: ['C#', '.NET 10', 'WPF', 'SQLite'],
     storeUrl: 'https://apps.microsoft.com/detail/9N0N11RTMWHM',
     summary:
-      'Built for staff working on one computer, with separate records for membership fees, loan debt, and member savings. Dated policies preserve historical calculations, and posting the same charge twice returns the existing entry.',
+      'I built this for my uncle, a retired bank manager helping run a small cooperative bank. Their records lived in messy, stale Excel sheets, and he originally just asked me to generate reports from them. I offered to build a proper ledger instead.',
     caseStudy: {
-      heading: 'HOW IT WORKS',
+      heading: 'DESIGNING FOR ZERO HOSTING',
       body: (
         <>
           <p>
-            Financial rules live outside the WPF interface. Monthly loan
-            interest uses daily closing principal; receipts pay interest before
-            principal. Savings deposits fulfill the oldest unpaid contribution
-            first. Savings interest remains disabled pending approved rules.
+            My first instinct was open-source Apache Fineract (and its forks),
+            or a simple web app. Both hit the same wall: they needed paid
+            hosting the society couldn&rsquo;t afford. Designing around that
+            constraint was the hardest part — turning what would normally be a
+            web app into an offline-first Windows desktop app backed by local
+            SQLite, with Excel import/export so my uncle could bring in existing
+            sheets without re-entering everything.
           </p>
           <p>
-            Excel imports preview records and balances, skip exact matches, and
-            block conflicts before changing the ledger. SQLite backups support
-            recovery, and restores validate financial history against recorded
-            policies before replacing live data.
+            It&rsquo;s in active use by him today, covering membership dues,
+            loans, member savings (with interest), and cooperative shares, with
+            dated policies so historical balances stay intact. If they ever need
+            multiple machines without paying for cloud hosting, one install can
+            act as a local server over LAN IP or a Cloudflare Tunnel.
           </p>
         </>
       ),
-      asideHeading: 'STACK & WORKFLOW',
+      asideHeading: 'STACK & FACTS',
+      stack: 'C# / .NET 10 · WPF · SQLite · ClosedXML',
       metrics: [
-        ['Storage', 'Local SQLite'],
-        ['Interface', 'Windows · WPF'],
-        ['Exchange', 'Excel import / export'],
-        ['Recovery', 'Validated backups'],
+        ['Hosting cost', '$0 (offline-first SQLite)'],
+        ['Data exchange', 'Validated Excel import / export'],
+        ['Status', 'In active use'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/cooperative-ledger',
@@ -136,47 +143,44 @@ export const projects = [
     name: 'Assure',
     tags: ['security', 'platform', 'distributed', 'shipped'],
     description:
-      'Built at NST Cyber: a multi-tenant platform for vulnerability triage and external attack-surface management.',
+      'Built at NST Cyber (2021–2024): a multi-tenant vulnerability triage and attack-surface platform rebuilt off OutSystems.',
     tech: ['TypeScript', 'NestJS', 'AWS', 'Terraform'],
     productLink: {
       href: 'https://www.nstcyber.ai/nst-platform',
       label: 'View NST Platform',
     },
     summary:
-      'During my 2021–2024 tenure at NST Cyber, I progressed from founding backend engineer to leading a cross-functional team of 9. I led the development of Assure v2 for multinational-bank customers and cybersecurity resellers, authored roughly 70% of its backend, and owned its database design and Terraform infrastructure.',
+      'During my 2021–2024 run at NST Cyber, I went from founding backend engineer to leading a team of 9. We were running on OutSystems (~$200K/year), which was expensive, but the real trigger was technical: OutSystems couldn’t support the multi-tenancy and white-labeling we needed for multinational banks and cybersecurity resellers.',
     caseStudy: {
-      heading: 'REBUILDING FOR MULTI-TENANCY',
+      heading: 'MULTI-TENANCY & DATA RESIDENCY',
       body: (
         <>
           <p>
-            I led the migration from OutSystems to TypeScript and serverless
-            AWS, removing roughly $200K in annual platform costs. The new
-            architecture supported three levels of tenancy, storage-level data
-            isolation, and runtime white-labeling from a single deployed
-            frontend.
+            I led the rebuild onto TypeScript, NestJS, serverless AWS, and
+            MongoDB — authoring roughly 70% of the backend and owning the
+            database design and Terraform infrastructure. The hardest part was
+            getting three-tier multi-tenancy (supertenant → tenant → project)
+            and data residency right: storage-level isolation per tenant,
+            runtime white-labeling from one frontend deployment, and CASL.js
+            RBAC/ABAC policies scoped tightly enough that nothing could leak
+            across customers.
           </p>
           <p>
-            CASL.js policies combined role-based and attribute-based access
-            control, scoped by supertenant, tenant, and project. A
-            Kafka-triggered Lambda pipeline transformed raw security scan data
-            into vulnerability datasets, exploit intelligence, and exposed asset
-            inventory.
-          </p>
-          <p>
-            Terraform brought deployments down from about two hours to 10–15
-            minutes. Cypress end-to-end tests reduced full regression checks
-            from hours to under 30 minutes.
+            On the data side, a Kafka-triggered Lambda pipeline turned raw
+            security scans into vulnerability datasets, exploit intelligence,
+            and asset inventories. Moving infrastructure to Terraform cut
+            deployments from ~2 hours to 10–15 minutes, and Cypress E2E suites
+            brought full regressions from hours to under 30 minutes.
           </p>
         </>
       ),
       asideHeading: 'OWNERSHIP & IMPACT',
       stack:
-        'NestJS · AWS Lambda · MongoDB · CASL.js · Kafka · Cognito · Angular · Terraform · Cypress',
+        'TypeScript · NestJS · AWS Lambda · MongoDB · CASL.js · Kafka · Cognito · Angular · Terraform · Cypress',
       metrics: [
-        ['Built at', 'NST Cyber · 2021–2024'],
-        ['Team led', '9 people'],
+        ['Role', 'Founding BE → Team Lead (9 people)'],
         ['Backend authored', '~70%'],
-        ['Platform costs removed', '~$200K / year'],
+        ['OutSystems cost removed', '~$200K / year'],
         ['Deployments', '~2 hours → 10–15 minutes'],
       ],
     },
