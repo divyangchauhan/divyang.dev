@@ -28,22 +28,6 @@ function Bullets({ items }) {
   )
 }
 
-const projects = [
-  {
-    title: 'Cooperative Ledger: Offline cooperative finance application',
-    bullets: [
-      'Built an offline Windows ledger for membership dues, loans, and savings using C#, WPF, and SQLite',
-      'Separated financial rules from the desktop UI; implemented dated policies, repeat-safe posting, Excel imports with balance previews and conflict checks, and validated backup recovery',
-    ],
-  },
-  {
-    title: 'DiffVouch: AI code-review agent skill & CLI',
-    bullets: [
-      'Built a portable AI code-review Agent Skill and CLI that analyzes Git changes, produces actionable findings and weighted ratings, and can publish GitHub PR reviews',
-    ],
-  },
-]
-
 const skills = [
   [
     'AI Systems:',
@@ -51,7 +35,7 @@ const skills = [
   ],
   [
     'Languages & Databases:',
-    'Python, TypeScript, JavaScript, SQL, PostgreSQL, MySQL, MongoDB',
+    'Python, TypeScript, JavaScript, SQL, PostgreSQL, MySQL, MongoDB, Redis',
   ],
   [
     'Frameworks:',
@@ -59,7 +43,7 @@ const skills = [
   ],
   [
     'Infrastructure & Messaging:',
-    'AWS, Cognito, Lambda, Docker, Terraform, CI/CD, Celery, Kafka, RabbitMQ',
+    'AWS, Kubernetes, Helm, Docker, Terraform, Airflow, CI/CD, Celery, Kafka, RabbitMQ',
   ],
 ]
 
@@ -72,11 +56,15 @@ const education = [
 
 const experience = [
   {
-    company: 'NST Cyber',
+    company: 'NST Cyber, Remote',
     role: 'Principal Software Engineer',
     dates: 'Sep 2026 – Present',
     bullets: [
-      "Work across NST Cyber's products and engineering teams, with responsibility for architecture, technical direction, engineering standards, and cross-team technical initiatives",
+      'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo; unified Terraform, Ansible, and Helm into a shared infra repo and decoupled Assure CI/CD deploys from Terraform',
+      'Re-architected scan execution to offload Nuclei workloads from AWS to Contabo worker fleets via signed RabbitMQ jobs, adding live CPU/memory admission control across 5 hosts and decoupling TSM pipelines',
+      'Eliminated ~20/month production Airflow PostgreSQL crashes by isolating databases on dedicated 16 GiB EKS Karpenter nodes, raising memory limits, and fixing session pooling and health checks',
+      'Led reliability overhaul across 3 scan engines to eliminate silent failures and Nuclei OOMs across 18 workers',
+      'Built reusable, zero-drift AWS Terraform foundations for Diablo and Ifrit; standardized engineering across 90+ repos via Pants monorepos, an ORM/ODM audit, and shared agent tooling',
     ],
   },
   {
@@ -109,7 +97,7 @@ const experience = [
     bullets: [
       'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients; rapid adoption exceeded platform limits, driving decision to rebuild on scalable architecture',
       "Developed Tigress's Django REST Framework backend from scratch; designed a MySQL schema supporting 10M+ records and created a serializer abstraction that reduced new endpoint development time by 60%",
-      "Eliminated distributed-task bottleneck in Tigress's scanning engine by architecting cross-instance Celery dispatch, reducing scan time by 75% and scaling the platform from 10 to 100 daily scans without infrastructure changes",
+      "Eliminated distributed-task bottleneck in Tigress's scanning engine by architecting cross-instance Celery dispatch, reducing scan time by 75%",
     ],
   },
 ]
@@ -138,8 +126,7 @@ export default function Resume() {
         >
           ← back to site
         </Link>
-        {/* The PDF is exported from this résumé with print styles and bundled fonts.
-            Regenerate it when the résumé content changes. */}
+        {/* The maintained PDF is built from the separate LaTeX résumé source. */}
         <a
           href="/assets/Divyang-Chauhan-Resume.pdf"
           download
@@ -181,14 +168,6 @@ export default function Resume() {
           harnesses. Led a 9-person team shipping security software for
           multinational banks. OSCP certified.
         </p>
-
-        <SectionLabel>PROJECTS</SectionLabel>
-        {projects.map(({ title, bullets }) => (
-          <div className="bp-resume-entry bp-avoid-break" key={title}>
-            <h3>{title}</h3>
-            <Bullets items={bullets} />
-          </div>
-        ))}
 
         <SectionLabel>PROFESSIONAL EXPERIENCE</SectionLabel>
         {experience.map(({ company, role, dates, bullets }) => (

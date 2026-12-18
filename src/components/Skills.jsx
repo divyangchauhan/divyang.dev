@@ -1,27 +1,19 @@
 const groups = [
   {
-    label: 'LANGUAGES',
-    body: 'TypeScript · Python · JavaScript · SQL · Solidity · C# · Rust',
-  },
-  {
-    label: 'FRONTEND',
-    body: 'React · Next.js · Angular · TypeScript · Tailwind CSS',
-  },
-  {
-    label: 'BACKEND',
-    body: 'NestJS · Django / DRF · Express · GraphQL · Pydantic · TypeORM',
-  },
-  {
     label: 'AI SYSTEMS',
-    body: 'Agent orchestration · provider abstraction · forced-tool schemas · output validation · context isolation · eval harnesses · local inference',
+    body: 'Agent orchestration · tool calling · structured outputs · context isolation · evaluation harnesses · regression testing',
   },
   {
-    label: 'DATA & INFRA',
-    body: 'PostgreSQL · MongoDB · MySQL · AWS · Terraform · CDK · Docker · Kafka · Celery',
+    label: 'LANGUAGES & DATABASES',
+    body: 'Python · TypeScript · JavaScript · SQL · PostgreSQL · MySQL · MongoDB · Redis',
   },
   {
-    label: 'SECURITY',
-    body: 'OSCP · Slither · Foundry · Halmos · Echidna · smart-contract review',
+    label: 'FRAMEWORKS',
+    body: 'Node.js · NestJS · Django REST Framework · Pydantic · GraphQL · React · Next.js',
+  },
+  {
+    label: 'INFRASTRUCTURE & MESSAGING',
+    body: 'AWS · Kubernetes · Helm · Docker · Terraform · Airflow · CI/CD · Celery · Kafka · RabbitMQ',
   },
 ]
 
