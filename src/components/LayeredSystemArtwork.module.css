@@ -1,0 +1,57 @@
+.diagram {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  margin: 14px 0 20px;
+  background-image: radial-gradient(#a5b39529 0.7px, transparent 0.8px);
+  background-size: 18px 18px;
+  background-position: center;
+}
+
+.plane {
+  fill: var(--dark);
+  stroke: currentColor;
+}
+
+.layer {
+  animation: separate 9s ease-in-out infinite;
+}
+
+.label {
+  fill: #c0cab6;
+  font: 10.5px var(--mono);
+  letter-spacing: 0.5px;
+}
+
+.note {
+  color: #95a382;
+  font-size: 7px;
+  letter-spacing: 0.06em;
+}
+
+@keyframes separate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--lift));
+  }
+}
+
+@media (max-width: 620px) {
+  .diagram {
+    margin: 8px 0;
+  }
+
+  .note {
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    animation: none;
+  }
+}

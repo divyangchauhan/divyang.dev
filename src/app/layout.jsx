@@ -8,6 +8,8 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 
 import '../index.css'
+import '../resume.css'
+import '../secondary.css'
 import { env } from 'node:process'
 import {
   openGraphImages,
@@ -49,7 +51,7 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f6f7fb',
+  themeColor: '#f4f3ed',
 }
 
 export default function RootLayout({ children }) {

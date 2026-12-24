@@ -16,14 +16,13 @@ const svg = readFileSync('public/favicon.svg', 'utf8')
 const squared = svg.replace(' rx="12"', '')
 
 // Android may crop a maskable icon to any shape inside an 80%-diameter circle,
-// so this variant drops the border and ruling (they'd be clipped) and shrinks
-// the letter into the safe zone. The path's bounding box centre is (32.57,
+// so this variant shrinks the letter into the safe zone. The path's bounding box centre is (32.57,
 // 31.74) in the 64-unit viewBox.
 const glyph = svg.match(/<path d="M23\.03[^"]*"/)?.[0]
 if (!glyph) {
   throw new Error('favicon.svg no longer contains the expected glyph path')
 }
-const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#f6f7fb"></rect><g transform="translate(32 32) scale(0.8) translate(-32.57 -31.74)">${glyph} fill="#2f3ad1"></path></g></svg>`
+const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#d6f57b"></rect><g transform="translate(32 32) scale(0.8) translate(-32.57 -31.74)">${glyph} fill="#20251f"></path></g></svg>`
 
 const targets = [
   { size: 16, out: 'ico-16', source: svg },
