@@ -24,21 +24,45 @@ const jobs = [
 
 export default function Experience() {
   return (
-    <section id="experience" className="wrap section">
+    <section
+      id="experience"
+      className="wrap section experience-section"
+      aria-labelledby="experience-title"
+    >
       <div className="section-head">
-        <h2 aria-label="Experience · 5+ years building production systems">
-          Experience
-        </h2>
-        <a href="/resume">View résumé →</a>
+        <div>
+          <span className="eyebrow">02 / THE JOURNEY</span>
+          <h2 id="experience-title">
+            A little more every day<span className="accent-period">.</span>
+          </h2>
+        </div>
+        <a className="text-link" href="/resume">
+          View résumé
+        </a>
       </div>
-      {jobs.map((job) => (
+      <div className="experience-summary">
+        <p>
+          5+ years turning complicated problems into software people rely on.
+        </p>
+        <span>SINCE 2021</span>
+      </div>
+      {jobs.map((job, index) => (
         <article className="job" key={job.dates}>
-          <div>
+          <div className="job-company">
+            <span className="job-index">0{index + 1}</span>
             <h3>{job.company}</h3>
             <small>{job.dates}</small>
           </div>
           <div>
-            <strong>{job.role}</strong>
+            <div className="job-role">
+              <strong>{job.role}</strong>
+              {index === 0 && (
+                <span className="current-label">
+                  <span className="status-dot" />
+                  CURRENT
+                </span>
+              )}
+            </div>
             <p>{job.body}</p>
             {job.stack && <small>{job.stack}</small>}
           </div>

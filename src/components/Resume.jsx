@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { color, mono } from '../theme'
 
 const contactLinks = [
   { label: 'divyang@divyang.dev', href: 'mailto:divyang@divyang.dev' },
@@ -104,44 +103,17 @@ const experience = [
 
 export default function Resume() {
   return (
-    <div
-      className="bp-resume-page"
-      style={{ color: color.ink, padding: '28px 20px 60px' }}
-    >
-      <div
-        className="bp-no-print"
-        style={{
-          width: '230mm',
-          maxWidth: '100%',
-          margin: '0 auto 20px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 16,
-        }}
-      >
-        <Link
-          href="/"
-          style={{ fontFamily: mono, fontSize: 13, color: color.muted }}
-        >
-          ← back to site
-        </Link>
+    <div className="bp-resume-page">
+      <div className="resume-toolbar bp-no-print">
+        <div className="resume-toolbar-title">
+          <Link href="/">← Back to site</Link>
+          <p>Experience & background</p>
+        </div>
         {/* The maintained PDF is built from the separate LaTeX résumé source. */}
         <a
           href="/assets/Divyang-Chauhan-Resume.pdf"
           download
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            background: color.accent,
-            color: '#fff',
-            fontWeight: 600,
-            fontSize: 14,
-            padding: '11px 20px',
-            borderRadius: 8,
-            textDecoration: 'none',
-          }}
+          className="resume-download"
         >
           ↓ Download PDF
         </a>

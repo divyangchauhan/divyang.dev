@@ -21,6 +21,15 @@ pnpm build              # prerenders every route into .next/
 pnpm start              # serve the production build
 ```
 
+The five-layer hero is the default. To use the preview on port 3001:
+
+```bash
+pnpm dev:layers         # five platform layers, http://localhost:3001
+```
+
+This command uses `.next-layers/` for its build cache, separate from the
+default development and production builds.
+
 ## Checks
 
 ```bash
@@ -38,7 +47,7 @@ to run first — but it does need the browser once:
 pnpm exec playwright install chromium
 ```
 
-The suite is one spec covering layout at six widths, the case-study and filter
+The suite is one spec covering layout at six widths, keyboard navigation, reduced-motion preferences, and the case-study popup and filter
 interactions, per-route metadata, and the icon/manifest/crawler assets.
 
 ## Generated assets
@@ -88,8 +97,10 @@ src/
   app/                  # routes, layout, and per-route metadata
   components/           # the sections each route composes
   data/                 # project copy and case studies
-  theme.js              # design tokens (colours, type, the section kicker)
-  index.css             # portfolio styles, responsive layouts, and print rules
+  theme.js              # shared palette for the résumé and social artwork
+  index.css             # portfolio tokens, layouts, and responsive styles
+  resume.css            # résumé sheet geometry and print rules
+  secondary.css         # résumé toolbar and 404 page
 public/                 # static assets, served from the site root
 scripts/                # asset generators (see above)
 tests/                  # playwright spec
@@ -97,10 +108,20 @@ tests/                  # playwright spec
 
 ## Conventions worth knowing
 
-**Preserve the existing design system.** Portfolio styles and CSS tokens live in
-`src/index.css`; the résumé, 404 page, and social-card generator also use
-`src/theme.js`. Keep responsive and print overrides in CSS, where inline styles
-cannot override them.
+**Preserve the existing design system.** The editorial design uses warm cream,
+charcoal, and lime with bundled IBM Plex fonts. Portfolio styles and CSS tokens
+live in `src/index.css`; keep shared palette values in sync with `src/theme.js`
+for the social-card generator. The résumé sheet and its print rules live in
+`src/resume.css`, and supporting page styles live in `src/secondary.css`.
+Project illustrations are lightweight decorative SVG/CSS in `ProjectVisual.jsx`.
+The hero uses `LayeredSystemArtwork.jsx` to draw the five platform layers.
+Its CSS animation respects `prefers-reduced-motion`. Case studies use a native
+modal dialog with a scrollable reading area, Escape/backdrop dismissal, focus
+containment, and focus restoration to the project button.
+
+**Résumé links use document navigation.** Keep homepage résumé links as native
+anchors so browser Back restores the native section-hash history correctly.
+`HashScroll` handles sticky-header clearance for those section anchors.
 
 **Next merges metadata shallowly.** A page exporting its own `openGraph` or
 `twitter` object replaces the layout's rather than merging into it, silently

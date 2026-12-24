@@ -60,14 +60,17 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
       <HashScroll />
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <Nav />
       <Hero />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Projects />
         <Experience />
         <Skills />
-        <Contact />
       </main>
+      <Contact />
     </div>
   )
 }

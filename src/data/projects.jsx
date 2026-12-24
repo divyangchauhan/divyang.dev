@@ -1,5 +1,5 @@
 // Featured projects, with current work first. `tags` drive
-// the filter chips; `caseStudy` is what the "Read case study" toggle reveals.
+// the filter chips; `caseStudy` supplies the project story popup.
 export const projects = [
   {
     id: 'shruti',
@@ -44,7 +44,7 @@ export const projects = [
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Shruti',
-        label: '→ github.com/divyangchauhan/Shruti',
+        label: 'github.com/divyangchauhan/Shruti',
       },
     },
   },
@@ -89,7 +89,7 @@ export const projects = [
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Mushak',
-        label: '→ github.com/divyangchauhan/Mushak',
+        label: 'github.com/divyangchauhan/Mushak',
       },
     },
   },
@@ -134,7 +134,7 @@ export const projects = [
       ],
       link: {
         href: 'https://github.com/divyangchauhan/cooperative-ledger',
-        label: '→ github.com/divyangchauhan/cooperative-ledger',
+        label: 'github.com/divyangchauhan/cooperative-ledger',
       },
     },
   },

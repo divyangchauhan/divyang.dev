@@ -6,7 +6,14 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import prettier from 'eslint-config-prettier'
 
 export default [
-  { ignores: ['.next/**', 'playwright-report/**', 'test-results/**'] },
+  {
+    ignores: [
+      '.next/**',
+      '.next-layers/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
+  },
 
   // Browser source.
   {

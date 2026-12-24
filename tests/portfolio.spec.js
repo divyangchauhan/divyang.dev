@@ -24,7 +24,7 @@ const cardTitles = (page) => page.locator('#work article h3')
 for (const viewport of viewports) {
   test(`${viewport.name} layout has no overflow or console errors`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors = []
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text())
@@ -33,13 +33,56 @@ for (const viewport of viewports) {
 
     await page.setViewportSize(viewport)
     await loadPortfolio(page)
+    await page.evaluate(() => document.fonts.ready)
+    if (['desktop', 'mobile-375'].includes(viewport.name)) {
+      await page.screenshot({
+        path: testInfo.outputPath('portfolio.png'),
+        fullPage: true,
+      })
+    }
 
-    // Expand the widest case study — the two-column grid is the likeliest
-    // source of horizontal overflow on narrow screens.
+    // Long case studies must scroll inside the popup at every viewport size.
     await projectCard(page, 'Cooperative Ledger')
-      .getByRole('button', { name: 'Read case study →' })
+      .getByRole('button', { name: 'Read case study' })
       .click()
-    await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toBeVisible()
+    const dialog = page.getByRole('dialog', {
+      name: 'Cooperative Ledger',
+      exact: true,
+    })
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('heading', { name: 'Cooperative Ledger', exact: true }),
+    ).toBeFocused()
+    const popup = await dialog.evaluate((element) => {
+      const bounds = element.getBoundingClientRect()
+      return {
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        top: bounds.top,
+        bottom: bounds.bottom,
+        left: bounds.left,
+        right: bounds.right,
+      }
+    })
+    expect(popup.scrollWidth).toBeLessThanOrEqual(popup.clientWidth)
+    expect(popup.top).toBeGreaterThanOrEqual(0)
+    expect(popup.bottom).toBeLessThanOrEqual(viewport.height)
+    expect(popup.left).toBeGreaterThanOrEqual(0)
+    expect(popup.right).toBeLessThanOrEqual(viewport.width)
+    if (['desktop', 'mobile-375'].includes(viewport.name)) {
+      await page.screenshot({ path: testInfo.outputPath('case-study.png') })
+    }
+    await dialog.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    await expect(
+      dialog.getByRole('button', { name: 'Close case study' }),
+    ).toBeInViewport()
+    await expect(
+      dialog.getByRole('link', {
+        name: /github\.com\/divyangchauhan\/cooperative-ledger/,
+      }),
+    ).toBeInViewport()
 
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -93,33 +136,56 @@ test('work filters narrow the card list by tag', async ({ page }) => {
   await expect(cardTitles(page)).toHaveCount(4)
 })
 
-test('case studies expand one at a time', async ({ page }) => {
+test('case studies open in a modal without expanding the cards', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await loadPortfolio(page)
-
   const ledger = projectCard(page, 'Cooperative Ledger')
-  const assure = projectCard(page, 'Assure')
-  const ledgerToggle = ledger.getByRole('button')
-  const assureToggle = assure.getByRole('button')
+  const trigger = ledger.getByRole('button', { name: 'Read case study' })
+  const initialHeight = await ledger.evaluate((element) => element.offsetHeight)
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+  await trigger.click()
 
-  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
+  const dialog = page.getByRole('dialog', {
+    name: 'Cooperative Ledger',
+    exact: true,
+  })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByText('STACK & FACTS')).toBeVisible()
+  await expect(dialog.getByText('Hosting cost', { exact: true })).toBeVisible()
+  expect(
+    await page
+      .locator('.project')
+      .nth(2)
+      .evaluate((element) => element.offsetHeight),
+  ).toBe(initialHeight)
+  await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
+  await expect(page).toHaveURL('/')
 
-  await ledgerToggle.click()
-  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(ledgerToggle).toHaveText('Close ×')
-  await expect(ledger.getByText('STACK & FACTS')).toBeVisible()
-  await expect(ledger.getByText('Hosting cost', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close case study' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden')
 
-  // Opening another card closes the first.
-  await assureToggle.click()
-  await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
+  const assureTrigger = projectCard(page, 'Assure').getByRole('button', {
+    name: 'Read case study',
+  })
+  await assureTrigger.click()
+  await expect(
+    page.getByRole('dialog', { name: 'Assure', exact: true }),
+  ).toBeVisible()
   await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toBeVisible()
+  await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(assureTrigger).toBeFocused()
 
-  await assureToggle.click()
-  await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toHaveCount(0)
+  await trigger.click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -135,12 +201,15 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     page.getByRole('heading', { level: 1, name: 'Divyang Chauhan' }),
   ).toBeVisible()
   await expect(
+    page.getByRole('img', { name: /Five-layer platform architecture/ }),
+  ).toBeVisible()
+  await expect(
     page.locator('#top').getByText('Principal Software Engineer', {
       exact: true,
     }),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'View the work →' }).click()
+  await page.getByRole('link', { name: 'View the work' }).click()
   await expect(page).toHaveURL(/#work$/)
   await expect(page.locator('#work')).toBeInViewport()
 
@@ -154,6 +223,8 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     'https://github.com/divyangchauhan/cooperative-ledger',
   )
 
+  await page.getByRole('button', { name: 'Close case study' }).click()
+
   await expect(
     projectCard(page, 'Assure').getByRole('link', {
       name: /View NST Platform/,
@@ -166,14 +237,14 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(
     projectCard(page, 'Cooperative Ledger').getByRole('link', {
-      name: 'Available on Microsoft Store →',
+      name: 'Available on Microsoft Store',
     }),
   ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
   const experience = page.locator('#experience')
   await expect(
     experience.getByRole('heading', {
-      name: '5+ years building production systems',
+      name: 'A little more every day.',
     }),
   ).toBeVisible()
   await expect(
@@ -183,11 +254,11 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     experience.getByRole('heading', { name: 'NST Cyber' }),
   ).toHaveCount(2)
   await expect(
-    experience.getByRole('link', { name: 'View résumé →' }),
+    experience.getByRole('link', { name: 'View résumé' }),
   ).toHaveAttribute('href', '/resume')
 
   await expect(
-    page.getByRole('link', { name: 'divyang@divyang.dev →' }),
+    page.getByRole('link', { name: 'divyang@divyang.dev' }),
   ).toHaveAttribute('href', 'mailto:divyang@divyang.dev')
   const contact = page.locator('#contact')
   await expect(contact.getByRole('link', { name: /^GitHub/ })).toHaveAttribute(
@@ -216,7 +287,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     'content',
-    '#f6f7fb',
+    '#f4f3ed',
   )
 })
 
@@ -239,7 +310,7 @@ test('icons, manifest, and crawler files are served and consistent', async ({
     '/robots.txt',
     '/sitemap.xml',
     '/indexnow-key.txt',
-    '/og-image-2026-12.png',
+    '/og-image-2026-12-layers.png',
     '/assets/Divyang-Chauhan-Resume.pdf',
   ]
 
@@ -259,7 +330,7 @@ test('icons, manifest, and crawler files are served and consistent', async ({
 
   const manifest = await (await page.request.get('/site.webmanifest')).json()
   expect(manifest.start_url).toBe('/')
-  expect(manifest.theme_color).toBe('#f6f7fb')
+  expect(manifest.theme_color).toBe('#f4f3ed')
   expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true)
 
   for (const icon of manifest.icons) {
@@ -325,14 +396,14 @@ test('each route serves its own metadata in the raw HTML', async ({
     ['resume', resume],
   ]) {
     expect(route.meta['og:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-image-2026-12-layers.png',
     )
     expect(route.meta['og:image:width'], name).toBe('1200')
     expect(route.meta['og:image:height'], name).toBe('630')
     expect(route.meta['og:site_name'], name).toBe('Divyang Chauhan')
     expect(route.meta['twitter:card'], name).toBe('summary_large_image')
     expect(route.meta['twitter:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-image-2026-12-layers.png',
     )
   }
 
@@ -356,21 +427,20 @@ test('fonts are self-hosted, with no request to a font CDN', async ({
   await loadPortfolio(page)
   await page.evaluate(() => document.fonts.ready)
 
-  expect(thirdParty).toEqual([])
-
-  // Every weight the design uses has to have actually loaded, or the page
-  // silently falls back to system-ui and the whole layout shifts. This list is
-  // the contract with the imports in src/main.jsx — the app sets only 600 and
-  // 700, and inherits 400 for body copy.
-  const missing = await page.evaluate(() =>
-    [
+  // Load all bundled weights, including 700 used only by the résumé. A face
+  // can be correctly declared but not fetched until a route actually uses it.
+  const missing = await page.evaluate(async () => {
+    const faces = [
       '400 16px "IBM Plex Sans"',
       '600 16px "IBM Plex Sans"',
       '700 16px "IBM Plex Sans"',
       '400 16px "IBM Plex Mono"',
       '600 16px "IBM Plex Mono"',
-    ].filter((face) => !document.fonts.check(face)),
-  )
+    ]
+    await Promise.all(faces.map((face) => document.fonts.load(face)))
+    return faces.filter((face) => !document.fonts.check(face))
+  })
+  expect(thirdParty).toEqual([])
   expect(missing).toEqual([])
 
   // The woff2 files must be served from this origin, not merely declared.
@@ -385,7 +455,7 @@ test('the social card matches the dimensions its meta tags declare', async ({
 }) => {
   await loadPortfolio(page)
 
-  const response = await page.request.get('/og-image-2026-12.png')
+  const response = await page.request.get('/og-image-2026-12-layers.png')
   expect(response.headers()['content-type']).toBe('image/png')
 
   // Width and height live in the PNG's IHDR chunk, bytes 16-23.
@@ -572,14 +642,17 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   expect(robots.length).toBeGreaterThan(0)
   expect(robots.every((rule) => rule.startsWith('noindex'))).toBe(true)
   await expect(
-    page.getByRole('heading', { level: 1, name: /drawing set/ }),
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Nothing here. Plenty elsewhere.',
+    }),
   ).toBeVisible()
-  await expect(page.getByText('SHEET NOT FOUND')).toBeVisible()
+  await expect(page.getByText('AN UNEXPECTED DETOUR')).toBeVisible()
 
   // One document is prerendered for every unmatched URL, so the path can only
   // be filled in on the client — it starts as a placeholder.
   const request = page.locator('.bp-404-req')
-  await expect(request).toHaveText('GET /no-such-page → 404▌')
+  await expect(request).toHaveText('GET /no-such-page → 404')
 
   // Every nav fragment belongs to a section of the home page, so from here they
   // have to travel there first rather than point at nothing on this document.
@@ -618,4 +691,67 @@ test('the 404 keeps the failed request legible at 320px', async ({ page }) => {
     clientWidth: el.clientWidth,
   }))
   expect(clipped.scrollWidth).toBeLessThanOrEqual(clipped.clientWidth)
+})
+
+test('keyboard users can skip navigation, filter projects, and read a case study', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('link', { name: 'Skip to content' }),
+  ).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#main-content')).toBeFocused()
+
+  const aiFilter = page.getByRole('button', { name: 'Applied AI', exact: true })
+  await aiFilter.focus()
+  await page.keyboard.press('Enter')
+  await expect(cardTitles(page)).toHaveText(['Shruti'])
+  await expect(page.getByRole('status')).toHaveText('01 projects')
+
+  const trigger = projectCard(page, 'Shruti').getByRole('button', {
+    name: 'Read case study',
+  })
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Shruti', exact: true })
+  await expect(dialog).toBeVisible()
+  await expect(
+    dialog.getByRole('heading', { name: 'Shruti', exact: true }),
+  ).toBeFocused()
+
+  // Readable content starts focused; tab order reaches the close button and
+  // project links, while the background remains inert.
+  await page.keyboard.press('Shift+Tab')
+  const closeButton = dialog.getByRole('button', { name: 'Close case study' })
+  await expect(closeButton).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(
+    dialog.getByRole('link', { name: /github\.com\/divyangchauhan\/Shruti/ }),
+  ).toBeFocused()
+  await page.keyboard.press('Tab')
+  const storeLink = dialog.getByRole('link', {
+    name: 'Available on Microsoft Store',
+  })
+  await expect(storeLink).toBeFocused()
+  await page
+    .locator('.bp-navlinks a')
+    .first()
+    .evaluate((element) => element.focus())
+  await expect(storeLink).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(aiFilter).toHaveAttribute('aria-pressed', 'true')
+
+  const layers = page
+    .getByRole('img', { name: /Five-layer platform architecture/ })
+    .locator(':scope > g')
+  await expect(layers).toHaveCount(5)
+  for (const layer of await layers.all()) {
+    await expect(layer).toHaveCSS('animation-name', 'none')
+  }
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto')
 })
