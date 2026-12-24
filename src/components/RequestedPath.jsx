@@ -1,7 +1,6 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { color } from '../theme'
 
 // Next prerenders the not-found page once, as /_not-found, and serves that one
 // document for every unmatched URL — so the server has no idea which path the
@@ -37,5 +36,5 @@ function readPath() {
 export default function RequestedPath() {
   const path = useSyncExternalStore(subscribe, readPath, () => fallback)
 
-  return <span style={{ color: color.ink }}>{path}</span>
+  return <span style={{ color: 'var(--ink)' }}>{path}</span>
 }

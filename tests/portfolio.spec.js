@@ -9,13 +9,13 @@ const viewports = [
   { name: 'mobile-320', width: 320, height: 720 },
 ]
 
-// IBM Plex is bundled from @fontsource, so there is no font CDN to stub out or
-// to make these assertions flaky. `fonts are self-hosted` guards that.
 async function loadPortfolio(page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.locator('#work').waitFor()
 }
 
+const mainNav = (page) =>
+  page.getByRole('navigation', { name: 'Main navigation' })
 const cards = (page) => page.locator('#work article')
 const projectCard = (page, name) =>
   cards(page).filter({ has: page.getByRole('heading', { name, exact: true }) })
@@ -24,7 +24,7 @@ const cardTitles = (page) => page.locator('#work article h3')
 for (const viewport of viewports) {
   test(`${viewport.name} layout has no overflow or console errors`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors = []
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text())
@@ -33,13 +33,56 @@ for (const viewport of viewports) {
 
     await page.setViewportSize(viewport)
     await loadPortfolio(page)
+    await page.evaluate(() => document.fonts.ready)
+    if (['desktop', 'mobile-375'].includes(viewport.name)) {
+      await page.screenshot({
+        path: testInfo.outputPath('portfolio.png'),
+        fullPage: true,
+      })
+    }
 
-    // Expand the widest case study — the two-column grid is the likeliest
-    // source of horizontal overflow on narrow screens.
+    // Long case studies must scroll inside the popup at every viewport size.
     await projectCard(page, 'Cooperative Ledger')
-      .getByRole('button', { name: 'Read case study →' })
+      .getByRole('button', { name: 'Read case study' })
       .click()
-    await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toBeVisible()
+    const dialog = page.getByRole('dialog', {
+      name: 'Cooperative Ledger',
+      exact: true,
+    })
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog.getByRole('heading', { name: 'Cooperative Ledger', exact: true }),
+    ).toBeFocused()
+    const popup = await dialog.evaluate((element) => {
+      const bounds = element.getBoundingClientRect()
+      return {
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        top: bounds.top,
+        bottom: bounds.bottom,
+        left: bounds.left,
+        right: bounds.right,
+      }
+    })
+    expect(popup.scrollWidth).toBeLessThanOrEqual(popup.clientWidth)
+    expect(popup.top).toBeGreaterThanOrEqual(0)
+    expect(popup.bottom).toBeLessThanOrEqual(viewport.height)
+    expect(popup.left).toBeGreaterThanOrEqual(0)
+    expect(popup.right).toBeLessThanOrEqual(viewport.width)
+    if (['desktop', 'mobile-375'].includes(viewport.name)) {
+      await page.screenshot({ path: testInfo.outputPath('case-study.png') })
+    }
+    await dialog.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    await expect(
+      dialog.getByRole('button', { name: 'Close case study' }),
+    ).toBeInViewport()
+    await expect(
+      dialog.getByRole('link', {
+        name: /github\.com\/divyangchauhan\/cooperative-ledger/,
+      }),
+    ).toBeInViewport()
 
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -55,71 +98,87 @@ test('work filters narrow the card list by tag', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await loadPortfolio(page)
 
-  await expect(cardTitles(page)).toHaveText([
-    'Shruti',
-    'Mushak',
-    'Cooperative Ledger',
-    'Assure',
-  ])
-
-  await page.getByRole('button', { name: 'Distributed' }).click()
-  await expect(cardTitles(page)).toHaveText(['Assure'])
-
-  await page.getByRole('button', { name: 'Shipped' }).click()
-  await expect(cardTitles(page)).toHaveText([
-    'Shruti',
-    'Mushak',
-    'Cooperative Ledger',
-    'Assure',
-  ])
-
-  await page.getByRole('button', { name: 'Platform', exact: true }).click()
-  await expect(cardTitles(page)).toHaveText([
-    'Shruti',
-    'Mushak',
-    'Cooperative Ledger',
-    'Assure',
-  ])
-
-  await page.getByRole('button', { name: 'Security' }).click()
-  await expect(cardTitles(page)).toHaveText(['Assure'])
-
-  await page.getByRole('button', { name: 'Applied AI' }).click()
-  await expect(cardTitles(page)).toHaveText(['Shruti'])
-
-  const allButton = page.getByRole('button', { name: 'All', exact: true })
-  await allButton.click()
-  await expect(allButton).toHaveAttribute('aria-pressed', 'true')
-  await expect(cardTitles(page)).toHaveCount(4)
+  const all = ['Assure', 'Shruti', 'Mushak', 'Cooperative Ledger']
+  await expect(cardTitles(page)).toHaveText(all)
+  const filters = page.getByRole('group', { name: 'Filter projects' })
+  for (const [name, titles] of [
+    ['Security', ['Assure']],
+    ['AI', ['Assure', 'Shruti']],
+    ['Desktop', ['Shruti', 'Mushak', 'Cooperative Ledger']],
+    ['All', all],
+  ]) {
+    await filters.getByRole('button', { name, exact: true }).click()
+    await expect(filters.getByRole('button', { pressed: true })).toHaveText(
+      name,
+    )
+    await expect(cardTitles(page)).toHaveText(titles)
+    await expect(page.locator('#work').getByRole('status')).toHaveText(
+      titles.length === 1 ? '1 project' : `${titles.length} projects`,
+    )
+  }
 })
 
-test('case studies expand one at a time', async ({ page }) => {
+test('case studies open in a modal without expanding the cards', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await loadPortfolio(page)
-
   const ledger = projectCard(page, 'Cooperative Ledger')
-  const assure = projectCard(page, 'Assure')
-  const ledgerToggle = ledger.getByRole('button')
-  const assureToggle = assure.getByRole('button')
+  const trigger = ledger.getByRole('button', { name: 'Read case study' })
+  const initialHeight = await ledger.evaluate((element) => element.offsetHeight)
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+  await trigger.click()
 
-  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
+  const dialog = page.getByRole('dialog', {
+    name: 'Cooperative Ledger',
+    exact: true,
+  })
+  await expect(dialog).toBeVisible()
+  await expect(
+    dialog.getByRole('heading', { name: 'At the bank' }),
+  ).toBeVisible()
+  await expect(dialog.getByText('Hosting cost', { exact: true })).toBeVisible()
+  expect(
+    await page
+      .locator('#work article')
+      .filter({ hasText: 'Cooperative Ledger' })
+      .evaluate((element) => element.offsetHeight),
+  ).toBe(initialHeight)
+  await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
+  await expect(page).toHaveURL('/')
 
-  await ledgerToggle.click()
-  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(ledgerToggle).toHaveText('Close ×')
-  await expect(ledger.getByText('STACK & FACTS')).toBeVisible()
-  await expect(ledger.getByText('Hosting cost', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close case study' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden')
 
-  // Opening another card closes the first.
-  await assureToggle.click()
-  await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toBeVisible()
+  const assureTrigger = projectCard(page, 'Assure').getByRole('button', {
+    name: 'Read case study',
+  })
+  await assureTrigger.click()
+  await expect(
+    page.getByRole('dialog', { name: 'Assure', exact: true }),
+  ).toBeVisible()
+  await expect(page.getByText('What the model explains')).toBeVisible()
+  await expect(page.getByText('Keeping old balances intact')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(assureTrigger).toBeFocused()
 
-  await assureToggle.click()
-  await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toHaveCount(0)
+  const mouseTrigger = projectCard(page, 'Mushak').getByRole('button', {
+    name: 'Read case study',
+  })
+  await mouseTrigger.click()
+  const mouseDialog = page.getByRole('dialog', { name: 'Mushak' })
+  await expect(
+    mouseDialog.getByRole('heading', { name: 'What stays in memory' }),
+  ).toBeVisible()
+  await expect(
+    mouseDialog.getByRole('link', { name: /github.com/ }),
+  ).toHaveAttribute('href', 'https://github.com/divyangchauhan/Mushak')
+  await page.mouse.click(5, 5)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(mouseTrigger).toBeFocused()
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -129,18 +188,29 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await loadPortfolio(page)
 
   await expect(page).toHaveTitle(
-    'Divyang Chauhan — Principal Software Engineer',
+    'Divyang Chauhan | Principal Software Engineer',
   )
   await expect(
     page.getByRole('heading', { level: 1, name: 'Divyang Chauhan' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('img', {
+      name: /knot connecting security, AI and software engineering/,
+    }),
+  ).toBeVisible()
+  await expect(page.locator('#top')).toContainText(
+    'intersection of security, AI, and software engineering',
+  )
+  await expect(
+    page.getByRole('link', { name: 'Get in touch' }),
+  ).toHaveAttribute('href', 'mailto:divyang@divyang.dev')
   await expect(
     page.locator('#top').getByText('Principal Software Engineer', {
       exact: true,
     }),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'View the work →' }).click()
+  await page.getByRole('link', { name: 'View work' }).click()
   await expect(page).toHaveURL(/#work$/)
   await expect(page.locator('#work')).toBeInViewport()
 
@@ -154,6 +224,8 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     'https://github.com/divyangchauhan/cooperative-ledger',
   )
 
+  await page.getByRole('button', { name: 'Close case study' }).click()
+
   await expect(
     projectCard(page, 'Assure').getByRole('link', {
       name: /View NST Platform/,
@@ -166,14 +238,14 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(
     projectCard(page, 'Cooperative Ledger').getByRole('link', {
-      name: 'Available on Microsoft Store →',
+      name: 'Available on Microsoft Store',
     }),
   ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
   const experience = page.locator('#experience')
   await expect(
     experience.getByRole('heading', {
-      name: '5+ years building production systems',
+      name: 'Experience',
     }),
   ).toBeVisible()
   await expect(
@@ -183,11 +255,11 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     experience.getByRole('heading', { name: 'NST Cyber' }),
   ).toHaveCount(2)
   await expect(
-    experience.getByRole('link', { name: 'View résumé →' }),
+    experience.getByRole('link', { name: 'View résumé' }),
   ).toHaveAttribute('href', '/resume')
 
   await expect(
-    page.getByRole('link', { name: 'divyang@divyang.dev →' }),
+    page.getByRole('link', { name: 'divyang@divyang.dev' }),
   ).toHaveAttribute('href', 'mailto:divyang@divyang.dev')
   const contact = page.locator('#contact')
   await expect(contact.getByRole('link', { name: /^GitHub/ })).toHaveAttribute(
@@ -207,7 +279,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Divyang Chauhan, Principal Software Engineer. I build software, from backend systems and cloud infrastructure to everyday desktop tools.',
+    'Divyang Chauhan is a Principal Software Engineer at NST Cyber working on security platforms, applied AI and backend systems.',
   )
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
@@ -216,7 +288,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
     'content',
-    '#f6f7fb',
+    '#ffffff',
   )
 })
 
@@ -239,7 +311,8 @@ test('icons, manifest, and crawler files are served and consistent', async ({
     '/robots.txt',
     '/sitemap.xml',
     '/indexnow-key.txt',
-    '/og-image-2026-12.png',
+    '/og-intersection.png',
+    '/assets/trefoil.webp',
     '/assets/Divyang-Chauhan-Resume.pdf',
   ]
 
@@ -251,15 +324,13 @@ test('icons, manifest, and crawler files are served and consistent', async ({
   // The favicon must carry its letter as a <path>: a favicon cannot fetch a
   // webfont, so a <text> element would render in a different face per platform.
   const favicon = await (await page.request.get('/favicon.svg')).text()
-  // Comments are stripped first — favicon.svg documents this very rule, and the
-  // note itself mentions <text>.
   const faviconMarkup = favicon.replace(/<!--[\s\S]*?-->/g, '')
   expect(faviconMarkup).toContain('<path')
   expect(faviconMarkup).not.toContain('<text')
 
   const manifest = await (await page.request.get('/site.webmanifest')).json()
   expect(manifest.start_url).toBe('/')
-  expect(manifest.theme_color).toBe('#f6f7fb')
+  expect(manifest.theme_color).toBe('#ffffff')
   expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true)
 
   for (const icon of manifest.icons) {
@@ -304,17 +375,17 @@ test('each route serves its own metadata in the raw HTML', async ({
   const home = await head('/')
   const resume = await head('/resume')
 
-  expect(home.title).toBe('Divyang Chauhan — Principal Software Engineer')
+  expect(home.title).toBe('Divyang Chauhan | Principal Software Engineer')
   expect(home.canonical).toBe('https://www.divyang.dev')
   expect(home.meta['og:url']).toBe('https://www.divyang.dev')
 
   // The bug this migration fixes: /resume used to serve the homepage's title
   // and claim the homepage as its canonical, while sitemap.xml submitted it as
   // its own URL — a self-contradiction that drops it from the index.
-  expect(resume.title).toBe('Résumé — Divyang Chauhan')
+  expect(resume.title).toBe('Résumé | Divyang Chauhan')
   expect(resume.canonical).toBe('https://www.divyang.dev/resume')
   expect(resume.meta['og:url']).toBe('https://www.divyang.dev/resume')
-  expect(resume.meta['og:title']).toBe('Résumé — Divyang Chauhan')
+  expect(resume.meta['og:title']).toBe('Résumé | Divyang Chauhan')
   expect(resume.meta['og:description']).not.toBe(home.meta['og:description'])
 
   // Next merges metadata shallowly, so a page that declares its own openGraph
@@ -325,14 +396,14 @@ test('each route serves its own metadata in the raw HTML', async ({
     ['resume', resume],
   ]) {
     expect(route.meta['og:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-intersection.png',
     )
     expect(route.meta['og:image:width'], name).toBe('1200')
     expect(route.meta['og:image:height'], name).toBe('630')
     expect(route.meta['og:site_name'], name).toBe('Divyang Chauhan')
     expect(route.meta['twitter:card'], name).toBe('summary_large_image')
     expect(route.meta['twitter:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-intersection.png',
     )
   }
 
@@ -356,28 +427,31 @@ test('fonts are self-hosted, with no request to a font CDN', async ({
   await loadPortfolio(page)
   await page.evaluate(() => document.fonts.ready)
 
-  expect(thirdParty).toEqual([])
-
-  // Every weight the design uses has to have actually loaded, or the page
-  // silently falls back to system-ui and the whole layout shifts. This list is
-  // the contract with the imports in src/main.jsx — the app sets only 600 and
-  // 700, and inherits 400 for body copy.
-  const missing = await page.evaluate(() =>
-    [
+  // Load all bundled weights, including 700 used only by the résumé. A face
+  // can be correctly declared but not fetched until a route actually uses it.
+  const missing = await page.evaluate(async () => {
+    const faces = [
+      '400 16px "Geist Variable"',
+      '630 16px "Geist Variable"',
       '400 16px "IBM Plex Sans"',
       '600 16px "IBM Plex Sans"',
       '700 16px "IBM Plex Sans"',
       '400 16px "IBM Plex Mono"',
       '600 16px "IBM Plex Mono"',
-    ].filter((face) => !document.fonts.check(face)),
-  )
+    ]
+    await Promise.all(faces.map((face) => document.fonts.load(face)))
+    return faces.filter((face) => !document.fonts.check(face))
+  })
+  expect(thirdParty).toEqual([])
   expect(missing).toEqual([])
 
   // The woff2 files must be served from this origin, not merely declared.
   const faces = await page.evaluate(() =>
     [...document.fonts].map((font) => font.family),
   )
-  expect(new Set(faces)).toEqual(new Set(['IBM Plex Sans', 'IBM Plex Mono']))
+  expect(new Set(faces)).toEqual(
+    new Set(['Geist Variable', 'IBM Plex Sans', 'IBM Plex Mono']),
+  )
 })
 
 test('the social card matches the dimensions its meta tags declare', async ({
@@ -385,7 +459,7 @@ test('the social card matches the dimensions its meta tags declare', async ({
 }) => {
   await loadPortfolio(page)
 
-  const response = await page.request.get('/og-image-2026-12.png')
+  const response = await page.request.get('/og-intersection.png')
   expect(response.headers()['content-type']).toBe('image/png')
 
   // Width and height live in the PNG's IHDR chunk, bytes 16-23.
@@ -402,14 +476,71 @@ test('the social card matches the dimensions its meta tags declare', async ({
   ).toHaveAttribute('content', String(height))
   expect({ width, height }).toEqual({ width: 1200, height: 630 })
 
-  // The card this replaced was 679 KB of the previous design. Keep it small
-  // enough that a scraper on a slow fetch budget still gets it.
+  // Keep the image small enough for scrapers with short fetch timeouts.
   expect(bytes.length).toBeLessThan(250 * 1024)
 })
 
-// The nav is sticky, so a raw anchor jump parks the section heading underneath
-// it. Landings have to clear the nav at every width, including the narrow ones
-// where the links wrap and the nav grows taller.
+test('color theme persists across reloads and can be reset', async ({
+  page,
+}) => {
+  await loadPortfolio(page)
+  const toggle = mainNav(page).getByRole('button', {
+    name: 'Toggle color theme',
+  })
+  const body = page.locator('body')
+  const background = () =>
+    body.evaluate((node) => getComputedStyle(node).backgroundColor)
+  const light = await background()
+  await toggle.click()
+  await expect(body).not.toHaveCSS('background-color', light)
+  const dark = await background()
+  await page.reload()
+  await expect(body).toHaveCSS('background-color', dark)
+  await toggle.click()
+  await page.reload()
+  await expect(body).toHaveCSS('background-color', light)
+})
+
+test('mobile navigation supports keyboard dismissal and outside clicks', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await loadPortfolio(page)
+  const nav = mainNav(page)
+  const toggle = nav.getByRole('button', { name: /menu/ })
+  const home = nav.getByRole('link', { name: 'Home', exact: true })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(home).toBeHidden()
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Tab')
+  await expect(home).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(home).toBeHidden()
+  await expect(toggle).toBeFocused()
+  await toggle.click()
+  await expect(home).toBeVisible()
+  await page.mouse.click(8, 700)
+  await expect(home).toBeHidden()
+})
+
+test('navigation distinguishes Skills from Contact when both fit on screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 1100 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  for (const name of ['Skills', 'Contact', 'Skills']) {
+    const link = mainNav(page).getByRole('link', { name, exact: true })
+    await link.click()
+    await expect(page.locator('#contact h2')).toBeInViewport()
+    await expect(page.locator('#skills h2')).toBeInViewport()
+    await expect(link).toHaveAttribute('aria-current', 'location')
+  }
+})
+
+// Check the landing point of each heading underneath the sticky nav.
 for (const viewport of [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'mobile', width: 375, height: 812 },
@@ -420,12 +551,18 @@ for (const viewport of [
     await page.setViewportSize(viewport)
 
     for (const [label, id] of [
-      ['projects', 'work'],
-      ['experience', 'experience'],
-      ['skills', 'skills'],
+      ['Work', 'work'],
+      ['Experience', 'experience'],
+      ['Skills', 'skills'],
     ]) {
       await loadPortfolio(page)
-      await page.locator(`.bp-navlinks a[href="#${id}"]`).click()
+      const nav = mainNav(page)
+      if (viewport.name === 'mobile')
+        await nav.getByRole('button', { name: 'Open menu' }).click()
+      const link = nav.getByRole('link', { name: label, exact: true })
+      await link.click()
+      await expect(page).toHaveURL('/#' + id)
+      if (viewport.name === 'mobile') await expect(link).toBeHidden()
 
       await expect(async () => {
         const gap = await page.evaluate((sectionId) => {
@@ -433,9 +570,7 @@ for (const viewport of [
             .querySelector('.bp-nav')
             .getBoundingClientRect().bottom
           const heading = document.querySelector(`#${sectionId} h2`)
-          // The kicker sits above the h2 and is the first thing clipped.
-          const kicker = heading.parentElement.firstElementChild
-          return kicker.getBoundingClientRect().top - navBottom
+          return heading.getBoundingClientRect().top - navBottom
         }, id)
 
         // Below the nav, and not so far below that the section looks unanchored.
@@ -455,7 +590,9 @@ for (const id of ['work', 'experience', 'skills']) {
     await page.locator(`.bp-navlinks a[href="#${id}"]`).click()
     const heading = page.locator(`#${id} h2`)
     await expect(heading).toBeInViewport()
-    await page.getByRole('link', { name: 'resume', exact: true }).click()
+    await mainNav(page)
+      .getByRole('link', { name: 'Resume', exact: true })
+      .click()
     await expect(page.locator('.bp-sheet')).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(`/#${id}`)
@@ -478,7 +615,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
 
-  await page.getByRole('link', { name: 'resume' }).click()
+  await mainNav(page).getByRole('link', { name: 'Resume', exact: true }).click()
   await expect(page).toHaveURL(/\/resume$/)
   await expect(
     page.getByRole('heading', { level: 1, name: 'Divyang Chauhan' }),
@@ -562,7 +699,7 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/no-such-page', { waitUntil: 'domcontentloaded' })
 
-  await expect(page).toHaveTitle('Page not found — Divyang Chauhan')
+  await expect(page).toHaveTitle('Page not found | Divyang Chauhan')
   // Next emits its own noindex here, and the root layout emits the site-wide
   // rule — so what matters is not the tag count but that no tag among them
   // tells a crawler to index this page.
@@ -572,26 +709,29 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   expect(robots.length).toBeGreaterThan(0)
   expect(robots.every((rule) => rule.startsWith('noindex'))).toBe(true)
   await expect(
-    page.getByRole('heading', { level: 1, name: /drawing set/ }),
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Page not found',
+    }),
   ).toBeVisible()
-  await expect(page.getByText('SHEET NOT FOUND')).toBeVisible()
 
   // One document is prerendered for every unmatched URL, so the path can only
   // be filled in on the client — it starts as a placeholder.
   const request = page.locator('.bp-404-req')
-  await expect(request).toHaveText('GET /no-such-page → 404▌')
+  await expect(request).toHaveText('GET /no-such-page → 404')
 
   // Every nav fragment belongs to a section of the home page, so from here they
   // have to travel there first rather than point at nothing on this document.
   for (const [name, hash] of [
-    ['projects', '#work'],
-    ['experience', '#experience'],
-    ['skills', '#skills'],
+    ['Home', '#top'],
+    ['Work', '#work'],
+    ['Experience', '#experience'],
+    ['Skills', '#skills'],
+    ['Contact', '#contact'],
   ]) {
-    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
-      'href',
-      `/${hash}`,
-    )
+    await expect(
+      mainNav(page).getByRole('link', { name, exact: true }),
+    ).toHaveAttribute('href', `/${hash}`)
   }
 
   const suggestions = page.getByRole('navigation', { name: 'Suggested pages' })
@@ -618,4 +758,67 @@ test('the 404 keeps the failed request legible at 320px', async ({ page }) => {
     clientWidth: el.clientWidth,
   }))
   expect(clipped.scrollWidth).toBeLessThanOrEqual(clipped.clientWidth)
+})
+
+test('keyboard users can skip navigation, filter projects, and read a case study', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('link', { name: 'Skip to content' }),
+  ).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#main-content')).toBeFocused()
+
+  const aiFilter = page.getByRole('button', { name: 'AI', exact: true })
+  await aiFilter.focus()
+  await page.keyboard.press('Enter')
+  await expect(cardTitles(page)).toHaveText(['Assure', 'Shruti'])
+  await expect(page.locator('#work').getByRole('status')).toHaveText(
+    '2 projects',
+  )
+
+  const trigger = projectCard(page, 'Shruti').getByRole('button', {
+    name: 'Read case study',
+  })
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Shruti', exact: true })
+  await expect(dialog).toBeVisible()
+  await expect(
+    dialog.getByRole('heading', { name: 'Shruti', exact: true }),
+  ).toBeFocused()
+
+  // Readable content starts focused; tab order reaches the close button and
+  // project links, while the background remains inert.
+  await page.keyboard.press('Shift+Tab')
+  const closeButton = dialog.getByRole('button', { name: 'Close case study' })
+  await expect(closeButton).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(
+    dialog.getByRole('link', { name: /github\.com\/divyangchauhan\/Shruti/ }),
+  ).toBeFocused()
+  await page.keyboard.press('Tab')
+  const storeLink = dialog.getByRole('link', {
+    name: 'Available on Microsoft Store',
+  })
+  await expect(storeLink).toBeFocused()
+  await page
+    .locator('.bp-navlinks a')
+    .first()
+    .evaluate((element) => element.focus())
+  await expect(storeLink).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(aiFilter).toHaveAttribute('aria-pressed', 'true')
+
+  await expect(trigger).toHaveCSS('transition-duration', '0s')
+  await expect(page.locator('.project-visual svg').first()).toHaveCSS(
+    'transition-duration',
+    '0s',
+  )
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto')
 })

@@ -8,16 +8,21 @@
 export const siteUrl = 'https://www.divyang.dev'
 
 export const siteDescription =
-  'Divyang Chauhan, Principal Software Engineer. I build software, from backend systems and cloud infrastructure to everyday desktop tools.'
+  'Divyang Chauhan is a Principal Software Engineer at NST Cyber working on security platforms, applied AI and backend systems.'
 
 const imageAlt =
-  'Divyang Chauhan, Principal Software Engineer, beside a pixel-art mountain landscape'
+  'Divyang Chauhan, Principal Software Engineer. A blue knot connects security, AI and software engineering.'
 
 export const openGraphImages = [
-  { url: '/og-image-2026-12.png', width: 1200, height: 630, alt: imageAlt },
+  {
+    url: '/og-intersection.png',
+    width: 1200,
+    height: 630,
+    alt: imageAlt,
+  },
 ]
 
 export const twitterCard = {
   card: 'summary_large_image',
-  images: [{ url: '/og-image-2026-12.png', alt: imageAlt }],
+  images: [{ url: '/og-intersection.png', alt: imageAlt }],
 }

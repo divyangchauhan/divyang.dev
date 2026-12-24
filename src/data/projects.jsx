@@ -1,198 +1,176 @@
-// Featured projects, with current work first. `tags` drive
-// the filter chips; `caseStudy` is what the "Read case study" toggle reveals.
 export const projects = [
-  {
-    id: 'shruti',
-    name: 'Shruti',
-    tags: ['ai', 'platform', 'shipped'],
-    description:
-      'A local Windows dictation app with on-device transcription, LLM cleanup, and accent-aware models.',
-    tech: ['C#', '.NET 8', 'whisper.cpp', 'llama.cpp'],
-    storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
-    summary:
-      'I liked Wispr Flow a lot — unlike Windows Voice Access, it doesn’t just dump raw speech-to-text, it actually cleans up and formats what you say. I didn’t want a subscription for something open-weight models can run locally, so I built an open-source replacement I daily-drive myself.',
-    caseStudy: {
-      heading: 'NATIVE STACK & REAL-WORLD BUGS',
-      body: (
-        <>
-          <p>
-            I wrote it in C# and WinUI 3 instead of Electron or Tauri to keep
-            memory low, get a native Windows feel, and talk directly to Win32
-            for global hotkeys, focus tracking, and text insertion into
-            third-party apps. Transcription runs locally across whisper.cpp,
-            OpenVINO, and CrispASR so you can pick models that actually work for
-            your accent — native English, South Asian, or East Asian — followed
-            by a local llama.cpp pass that fixes punctuation and sentence
-            structure.
-          </p>
-          <p>
-            The nastiest bug I hit wasn&rsquo;t AI — it was Horizon Zero Dawn.
-            While Shruti sat in the background, its floating mic pill ran a 960
-            ms timer calling SetWindowPos(HWND_TOPMOST), which kept pulling the
-            pill over fullscreen games and minimizing them. Setting topmost once
-            on show, skipping no-op bounds updates, and passing SWP_NOZORDER on
-            resize fixed it.
-          </p>
-        </>
-      ),
-      asideHeading: 'STACK & FACTS',
-      stack:
-        'C# / .NET 8 · WinUI 3 · WASAPI · Silero VAD · whisper.cpp · CrispASR · llama.cpp · OpenVINO · SQLite',
-      metrics: [
-        ['Inference', 'Local ASR + local LLM cleanup'],
-        ['Models', 'Accent-aware (native, South Asian, East Asian)'],
-      ],
-      link: {
-        href: 'https://github.com/divyangchauhan/Shruti',
-        label: '→ github.com/divyangchauhan/Shruti',
-      },
-    },
-  },
-  {
-    id: 'mushak',
-    name: 'Mushak',
-    tags: ['platform', 'shipped'],
-    description:
-      'A ~1.5 MB Rust utility for Logitech MX mice — button remapping, SmartShift, DPI, and per-app profiles without Logi Options+.',
-    tech: ['Rust', 'Windows', 'HID++ 2.0'],
-    storeUrl: 'https://apps.microsoft.com/detail/9N40MGPD7DGV',
-    summary:
-      'Logi Options+ eats over 1 GB of RAM just to configure a mouse. I wanted the same core controls in a few megabytes, so I wrote my own HID++ 2.0 utility in Rust instead of C# specifically to keep the footprint tiny.',
-    caseStudy: {
-      heading: 'TWO PROCESSES & THE SCROLL-WHEEL BUG',
-      body: (
-        <>
-          <p>
-            The resident tray daemon handles Win32 hooks, keystroke injection,
-            and raw HID++ 2.0 calls in about 1.5 MB of idle RAM. The settings UI
-            (ply-engine / OpenGL) runs as a separate process, so closing the
-            window actually frees its GUI and GPU memory. It supports the MX
-            Master lineup (original through MX Master 4, plus MX Vertical) — not
-            full Options+ parity yet, but the hardware features work.
-          </p>
-          <p>
-            The most annoying real-world bug was the scroll wheel. Stopping a
-            scroll would trigger a tiny reverse tick from normal hand movement
-            or lifting a finger off the wheel, causing constant scroll-backs.
-            Filtering out those micro-recoil ticks in the hook pipeline fixed
-            it. On connect, Mushak also resets leftover button diverts from
-            other software so unused buttons don&rsquo;t stay dead.
-          </p>
-        </>
-      ),
-      asideHeading: 'STACK & FACTS',
-      stack: 'Rust · Win32 · HID++ 2.0 · Ply / OpenGL · TOML',
-      metrics: [
-        ['Idle RAM', '~1.5 MB (resident daemon)'],
-        ['Devices', 'MX Master 1–4 · MX Vertical'],
-        ['Distribution', 'Microsoft Store · winget · Scoop'],
-      ],
-      link: {
-        href: 'https://github.com/divyangchauhan/Mushak',
-        label: '→ github.com/divyangchauhan/Mushak',
-      },
-    },
-  },
-  {
-    id: 'cooperative-ledger',
-    name: 'Cooperative Ledger',
-    tags: ['platform', 'shipped'],
-    description:
-      'An offline Windows ledger for a small cooperative bank — membership dues, loans, savings, shares, and Excel migration.',
-    tech: ['C#', '.NET 10', 'WPF', 'SQLite'],
-    storeUrl: 'https://apps.microsoft.com/detail/9N0N11RTMWHM',
-    summary:
-      'I built this for my uncle, a retired bank manager helping run a small cooperative bank. Their records lived in messy, stale Excel sheets, and he originally just asked me to generate reports from them. I offered to build a proper ledger instead.',
-    caseStudy: {
-      heading: 'DESIGNING FOR ZERO HOSTING',
-      body: (
-        <>
-          <p>
-            My first instinct was open-source Apache Fineract (and its forks),
-            or a simple web app. Both hit the same wall: they needed paid
-            hosting the society couldn&rsquo;t afford. Designing around that
-            constraint was the hardest part — turning what would normally be a
-            web app into an offline-first Windows desktop app backed by local
-            SQLite, with Excel import/export so my uncle could bring in existing
-            sheets without re-entering everything.
-          </p>
-          <p>
-            It&rsquo;s in active use by him today, covering membership dues,
-            loans, member savings (with interest), and cooperative shares, with
-            dated policies so historical balances stay intact. If they ever need
-            multiple machines without paying for cloud hosting, one install can
-            act as a local server over LAN IP or a Cloudflare Tunnel.
-          </p>
-        </>
-      ),
-      asideHeading: 'STACK & FACTS',
-      stack: 'C# / .NET 10 · WPF · SQLite · ClosedXML',
-      metrics: [
-        ['Hosting cost', '$0 (offline-first SQLite)'],
-        ['Data exchange', 'Validated Excel import / export'],
-        ['Status', 'In active use'],
-      ],
-      link: {
-        href: 'https://github.com/divyangchauhan/cooperative-ledger',
-        label: '→ github.com/divyangchauhan/cooperative-ledger',
-      },
-    },
-  },
   {
     id: 'assure',
     name: 'Assure',
-    tags: ['security', 'platform', 'distributed', 'shipped'],
+    tags: ['security', 'ai'],
     description:
-      'Built at NST Cyber (2021–2024): a multi-tenant vulnerability triage and attack-surface platform rebuilt off OutSystems.',
+      'Bank security teams use Assure to triage vulnerabilities. Rules flag potential threat groups and AI explains each match.',
     tech: ['TypeScript', 'NestJS', 'AWS', 'Terraform'],
     productLink: {
       href: 'https://www.nstcyber.ai/nst-platform',
       label: 'View NST Platform',
     },
     summary:
-      'During my 2021–2024 run at NST Cyber, I went from founding backend engineer to leading a team of 9. We were running on OutSystems (~$200K/year), which was expensive, but the real trigger was technical: OutSystems couldn’t support the multi-tenancy and white-labeling we needed for multinational banks and cybersecurity resellers.',
+      "I built the first version of Assure with a small team at NST Cyber. We brought five enterprise customers on board, but OutSystems couldn't give us the control we needed over where each bank stored its data.",
     caseStudy: {
-      heading: 'MULTI-TENANCY & DATA RESIDENCY',
+      heading: 'What the model explains',
       body: (
         <>
           <p>
-            I led the rebuild onto TypeScript, NestJS, serverless AWS, and
-            MongoDB — authoring roughly 70% of the backend and owning the
-            database design and Terraform infrastructure. The hardest part was
-            getting three-tier multi-tenancy (supertenant → tenant → project)
-            and data residency right: storage-level isolation per tenant,
-            runtime white-labeling from one frontend deployment, and CASL.js
-            RBAC/ABAC policies scoped tightly enough that nothing could leak
-            across customers.
+            I led a team of nine on the second version. I gave banks the option
+            of a dedicated database in a specific country or a shared database
+            with separate access rules. I also wrote the checks that limit each
+            analyst to their assigned projects.
           </p>
           <p>
-            On the data side, a Kafka-triggered Lambda pipeline turned raw
-            security scans into vulnerability datasets, exploit intelligence,
-            and asset inventories. Moving infrastructure to Terraform cut
-            deployments from ~2 hours to 10–15 minutes, and Cypress E2E suites
-            brought full regressions from hours to under 30 minutes.
+            For threat attribution, I used a set of rules to match exposed
+            systems and their vulnerabilities to known threat groups. Once those
+            rules found a match, I called the OpenAI API to have a language
+            model explain the match to the analyst.
           </p>
         </>
       ),
-      asideHeading: 'OWNERSHIP & IMPACT',
+      asideHeading: 'The second release',
       stack:
         'TypeScript · NestJS · AWS Lambda · MongoDB · CASL.js · Kafka · Cognito · Angular · Terraform · Cypress',
       metrics: [
-        ['Role', 'Founding BE → Team Lead (9 people)'],
-        ['Backend authored', '~70%'],
-        ['OutSystems cost removed', '~$200K / year'],
-        ['Deployments', '~2 hours → 10–15 minutes'],
+        ['Role', 'Team lead'],
+        ['Backend code I wrote', 'About 70%'],
+        ['OutSystems fees saved', 'About $200,000 a year'],
+        ['Deployment time', '10 to 15 minutes, down from 2 hours'],
       ],
+    },
+  },
+  {
+    id: 'shruti',
+    name: 'Shruti',
+    tags: ['ai', 'desktop'],
+    description:
+      'A Windows dictation app that transcribes speech and cleans up sentences without sending audio off your PC.',
+    tech: ['C#', '.NET 8', 'whisper.cpp', 'llama.cpp'],
+    storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
+    summary:
+      'I liked how Wispr Flow turned my rambling into sentences. I wanted the same thing without a subscription, so I built Shruti. I use it every day.',
+    caseStudy: {
+      heading: 'Why my game kept minimizing',
+      body: (
+        <>
+          <p>
+            I wrote Shruti in C# and WinUI 3. It remembers which window you were
+            typing in when you pressed the hotkey. You can choose a speech model
+            that suits your accent and let a local language model fix the
+            punctuation before Shruti inserts the text.
+          </p>
+          <p>
+            Then Horizon Zero Dawn started minimizing while I played. I traced
+            it to the little microphone icon. Every 960 milliseconds, a timer
+            told Windows to put the icon on top of everything, including my
+            game. I changed the code to do that once when the icon appears and
+            leave the window order alone when it resizes.
+          </p>
+        </>
+      ),
+      asideHeading: 'On the device',
+      stack:
+        'C# · .NET 8 · WinUI 3 · WASAPI · Silero VAD · whisper.cpp · CrispASR · llama.cpp · OpenVINO · SQLite',
+      metrics: [
+        ['Transcription', 'Local speech recognition'],
+        ['Text cleanup', 'Optional, runs locally'],
+        ['English accents', 'Native, South Asian and East Asian'],
+      ],
+      link: {
+        href: 'https://github.com/divyangchauhan/Shruti',
+        label: 'github.com/divyangchauhan/Shruti',
+      },
+    },
+  },
+  {
+    id: 'mushak',
+    name: 'Mushak',
+    tags: ['desktop'],
+    description:
+      'A Windows utility for Logitech MX mice that remaps buttons, adjusts pointer speed and switches profiles by app.',
+    tech: ['Rust', 'Windows', 'HID++ 2.0'],
+    storeUrl: 'https://apps.microsoft.com/detail/9N40MGPD7DGV',
+    summary:
+      'On my PC, Logi Options+ used over a gigabyte of RAM to configure a mouse. I wanted to see how little memory I could get away with in Rust.',
+    caseStudy: {
+      heading: 'What stays in memory',
+      body: (
+        <>
+          <p>
+            I split Mushak into two processes. Close the settings window and
+            Windows frees the memory it used to draw the controls. The tray
+            process stays around to handle button presses and talk to the mouse
+            over HID++ 2.0. It uses about 1.5 MB of RAM at idle.
+          </p>
+          <p>
+            The scroll wheel gave me the most trouble. I&apos;d scroll down a
+            page, lift my finger and watch the page jump back up a line. That
+            tiny movement registered as a tick in reverse. I added a filter that
+            catches those ticks before they reach the app.
+          </p>
+        </>
+      ),
+      asideHeading: 'Device support',
+      stack: 'Rust · Win32 · HID++ 2.0 · Ply · OpenGL · TOML',
+      metrics: [
+        ['Idle RAM', 'About 1.5 MB for the tray process'],
+        ['Devices', 'MX Master 1 to 4 and MX Vertical'],
+        ['Distribution', 'Microsoft Store · winget · Scoop'],
+      ],
+      link: {
+        href: 'https://github.com/divyangchauhan/Mushak',
+        label: 'github.com/divyangchauhan/Mushak',
+      },
+    },
+  },
+  {
+    id: 'cooperative-ledger',
+    name: 'Cooperative Ledger',
+    tags: ['desktop'],
+    description:
+      'An offline Windows app that helps a small cooperative bank track loans, savings and membership dues.',
+    tech: ['C#', '.NET 10', 'WPF', 'SQLite'],
+    storeUrl: 'https://apps.microsoft.com/detail/9N0N11RTMWHM',
+    summary:
+      'My uncle is a retired bank manager who helps run a small cooperative bank. He asked me to pull reports from some Excel sheets. Several were out of date, so I offered to build him a ledger.',
+    caseStudy: {
+      heading: 'Keeping old balances intact',
+      body: (
+        <>
+          <p>
+            The bank had no budget for hosting. I built a Windows app that saves
+            records in a local SQLite database. I added an Excel importer so my
+            uncle could bring over the existing accounts without typing them in
+            again.
+          </p>
+          <p>
+            A change in interest rates shouldn&apos;t rewrite last year&apos;s
+            balances. I gave each policy an effective date so the ledger can
+            look up the rate that applied at the time. My uncle uses it today to
+            manage member savings, loans, dues and shares.
+          </p>
+        </>
+      ),
+      asideHeading: 'At the bank',
+      stack: 'C# · .NET 10 · WPF · SQLite · ClosedXML',
+      metrics: [
+        ['Hosting cost', '$0'],
+        ['Data exchange', 'Excel import and export'],
+        ['Status', 'In active use'],
+      ],
+      link: {
+        href: 'https://github.com/divyangchauhan/cooperative-ledger',
+        label: 'github.com/divyangchauhan/cooperative-ledger',
+      },
     },
   },
 ]
 
-// Filter chips, in handoff order. `all` matches everything.
 export const filters = [
   { key: 'all', label: 'All' },
-  { key: 'ai', label: 'Applied AI' },
-  { key: 'distributed', label: 'Distributed' },
   { key: 'security', label: 'Security' },
-  { key: 'shipped', label: 'Shipped' },
-  { key: 'platform', label: 'Platform' },
+  { key: 'ai', label: 'AI' },
+  { key: 'desktop', label: 'Desktop' },
 ]

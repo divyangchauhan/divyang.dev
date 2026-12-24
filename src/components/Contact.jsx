@@ -1,16 +1,9 @@
+import { Arrow } from './Icons'
+
 const links = [
-  {
-    label: 'GitHub',
-    href: 'https://github.com/divyangchauhan',
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://linkedin.com/in/divyangchauhan',
-  },
-  {
-    label: 'Twitter / X',
-    href: 'https://x.com/divyangjchauhan',
-  },
+  { label: 'GitHub', href: 'https://github.com/divyangchauhan' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/in/divyangchauhan' },
+  { label: 'Twitter / X', href: 'https://x.com/divyangjchauhan' },
 ]
 
 export default function Contact() {
@@ -18,29 +11,27 @@ export default function Contact() {
     <footer id="contact">
       <div className="wrap">
         <div className="contact-inner">
-          <div>
-            <h2>Get in touch</h2>
-            <p>
-              Based in India and working remotely. Email is the fastest way to
-              reach me.
-            </p>
-            <a className="action primary" href="mailto:divyang@divyang.dev">
-              divyang@divyang.dev →
-            </a>
-          </div>
+          <h2 className="eyebrow">Get in touch</h2>
+          <a className="contact-email" href="mailto:divyang@divyang.dev">
+            divyang@divyang.dev <Arrow />
+          </a>
           <div className="social">
-            <a href="/resume">
-              Résumé <span>↗</span>
-            </a>
             {links.map((link) => (
-              <a key={link.label} href={link.href}>
-                {link.label} <span>↗</span>
+              <a className="text-link" key={link.label} href={link.href}>
+                {link.label} <Arrow />
               </a>
             ))}
+            <a className="text-link" href="/resume">
+              Résumé <Arrow />
+            </a>
           </div>
         </div>
         <div className="footer-line">
-          © 2026 Divyang Chauhan <a href="#top">Back to top ↑</a>
+          <span>© 2026 Divyang Chauhan</span>
+          <span>Vadodara, India</span>
+          <a className="text-link" href="#top">
+            Back to top <Arrow direction="up" />
+          </a>
         </div>
       </div>
     </footer>
