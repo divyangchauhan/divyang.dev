@@ -118,6 +118,30 @@ test('work filters narrow the card list by tag', async ({ page }) => {
   }
 })
 
+test('Shruti has the same waveform on the server and after filtering', async ({
+  page,
+}) => {
+  // Some browsers differ from Node by a last bit, even for the same input.
+  await page.addInitScript(() => {
+    const exp = Math.exp
+    Math.exp = (x) => exp(x) * (1 + Number.EPSILON)
+  })
+  await loadPortfolio(page)
+  const waveform = projectCard(page, 'Shruti').locator('.project-visual path')
+  const paths = () =>
+    waveform.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('d')))
+  const initial = await paths()
+  expect(initial.length).toBeGreaterThan(0)
+
+  // Remount the illustration so React creates its SVG entirely in the browser.
+  const filters = page.getByRole('group', { name: 'Filter projects' })
+  await filters.getByRole('button', { name: 'Security' }).click()
+  await expect(waveform).toHaveCount(0)
+  await filters.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(waveform).toHaveCount(initial.length)
+  expect(await paths()).toEqual(initial)
+})
+
 test('case studies open in a modal without expanding the cards', async ({
   page,
 }) => {
@@ -552,6 +576,7 @@ for (const viewport of [
 
     for (const [label, id] of [
       ['Work', 'work'],
+      ['Blog', 'blog'],
       ['Experience', 'experience'],
       ['Skills', 'skills'],
     ]) {
@@ -581,7 +606,7 @@ for (const viewport of [
   })
 }
 
-for (const id of ['work', 'experience', 'skills']) {
+for (const id of ['work', 'blog', 'experience', 'skills']) {
   test(`browser Back from the résumé restores #${id} below the nav`, async ({
     page,
   }) => {

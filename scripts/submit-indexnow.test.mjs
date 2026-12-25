@@ -49,5 +49,8 @@ test('submits the public key and every sitemap URL', async () => {
   assert.deepEqual(urls, [
     'https://www.divyang.dev',
     'https://www.divyang.dev/resume',
+    'https://www.divyang.dev/blog',
+    'https://www.divyang.dev/blog/the-test-my-coding-agent-missed',
+    'https://www.divyang.dev/blog/why-one-logout-broke-two-apps',
   ])
 })

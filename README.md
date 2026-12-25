@@ -1,6 +1,6 @@
 # Divyang Chauhan
 
-[divyang.dev](https://www.divyang.dev) is a personal portfolio about security, AI and software engineering. Next.js 16 prerenders the home page, résumé and 404 page. React 19 handles the mobile menu, theme switch, project filters and case study dialogs.
+[divyang.dev](https://www.divyang.dev) is a personal portfolio and blog about security, AI and software engineering. Next.js 16 prerenders the home page, blog, articles, résumé and 404 page. React 19 handles the mobile menu, theme switch, project filters and case study dialogs.
 
 <p>
   <img src="docs/desktop.png" width="75%" alt="Desktop home page in light mode" />
@@ -28,16 +28,17 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Playwright starts a production build on port 4173. The tests cover mobile and desktop layouts, keyboard navigation, theme persistence, filters, case studies, résumé printing, metadata and public assets.
+Playwright starts a production build on port 4173. The tests cover mobile and desktop layouts, keyboard navigation, theme persistence, filters, case studies, blog navigation, résumé printing, metadata and public assets. The suite also runs the cookie example readers can download.
 
 ## Updating the site
 
 - Edit the case studies and filter tags in `src/data/projects.jsx`. Put new project artwork in `src/components/ProjectVisual.jsx` and update the category labels in `src/components/Projects.jsx`.
+- Give each post a page in `src/app/blog/<slug>/page.jsx` and use the shared `Article` component. List the newest post first in `src/data/posts.js` and add its URL to `public/sitemap.xml` and `scripts/submit-indexnow.test.mjs`. The home page shows the first two posts. The full list lives at `/blog`.
 - The landing page uses Geist and IBM Plex Mono. The résumé also uses IBM Plex Sans. Fontsource bundles all three locally.
 - Change the palette and shared layout in `src/index.css`. The project gallery and case studies use `src/components/Projects.css`. The knot and its labels use `src/components/Intersection.module.css`.
 - Keep the résumé in `src/components/Resume.jsx` and the downloadable PDF in `public/assets/` in sync. The print rules in `src/resume.css` fit the sheet on one 230 mm by 297 mm page.
 - Keep the résumé links as ordinary anchors. Browser Back then restores the previous section of the home page. `HashScroll` accounts for the sticky navigation bar.
-- Next.js replaces the entire Open Graph or Twitter object when a route defines its own. Both routes import the shared social card metadata from `src/app/site-metadata.js`.
+- Next.js replaces the entire Open Graph or Twitter object when a route defines its own. Routes import the shared social card metadata from `src/app/site-metadata.js`.
 
 ## Artwork
 

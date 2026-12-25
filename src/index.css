@@ -160,6 +160,12 @@ main:focus,
 .arrow-up {
   transform: rotate(-90deg);
 }
+.arrow-left {
+  transform: rotate(180deg);
+}
+:is(a, button):hover .arrow-left {
+  translate: -3px 0;
+}
 :is(a, button):hover .arrow-down {
   translate: 0 3px;
 }
@@ -212,7 +218,7 @@ main:focus,
   align-items: center;
 }
 .bp-navlinks {
-  gap: clamp(26px, 2.9vw, 46px);
+  gap: clamp(24px, 2.55vw, 40px);
 }
 .bp-navlinks a {
   display: flex;
@@ -488,7 +494,7 @@ main:focus,
     margin-top: 28px;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 840px) {
   :root {
     --nav-height: 70px;
   }

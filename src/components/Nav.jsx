@@ -7,14 +7,15 @@ import { Arrow } from './Icons'
 const sections = [
   ['top', 'Home'],
   ['work', 'Work'],
+  ['blog', 'Blog'],
   ['experience', 'Experience'],
   ['skills', 'Skills'],
   ['contact', 'Contact'],
 ]
 
-export default function Nav({ hashBase = '' }) {
+export default function Nav({ hashBase = '', currentPage = null }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [active, setActive] = useState(hashBase ? null : 'top')
+  const [active, setActive] = useState(hashBase ? currentPage : 'top')
   const menuButton = useRef(null)
   const nav = useRef(null)
 
@@ -23,6 +24,8 @@ export default function Nav({ hashBase = '' }) {
     const targets = sections.map(([id]) => document.getElementById(id))
     const skillsTitle = document.getElementById('skills-title')
     const highlight = () => {
+      // A route change can scroll the page after React detaches the nav.
+      if (!nav.current) return
       const navHeight = nav.current.offsetHeight
       const atEnd =
         window.scrollY + window.innerHeight >=
@@ -54,12 +57,12 @@ export default function Nav({ hashBase = '' }) {
   useEffect(() => {
     if (!menuOpen) return
     const dismiss = (event) => {
-      if (!nav.current.contains(event.target)) setMenuOpen(false)
+      if (!nav.current?.contains(event.target)) setMenuOpen(false)
     }
     const escape = (event) => {
       if (event.key === 'Escape') {
         setMenuOpen(false)
-        menuButton.current.focus()
+        menuButton.current?.focus()
       }
     }
     document.addEventListener('keydown', escape)
@@ -117,7 +120,7 @@ export default function Nav({ hashBase = '' }) {
           {sections.map(([id, label]) => (
             <a
               key={id}
-              href={`${hashBase}#${id}`}
+              href={id === 'blog' && hashBase ? '/blog' : `${hashBase}#${id}`}
               aria-current={active === id ? 'location' : undefined}
               onClick={() => setMenuOpen(false)}
             >

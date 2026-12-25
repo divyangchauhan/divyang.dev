@@ -22,7 +22,7 @@ function Shield() {
             key={i}
             d="M290 35c23 19 53 24 72 26v44c0 44-29 72-72 92-43-20-72-48-72-92V61c19-2 49-7 72-26Z"
             transform={`translate(290 116) scale(${1 + i * 0.156}) translate(-290 -116)`}
-            strokeOpacity={0.78 / (i + 1) ** 0.66}
+            strokeOpacity={(0.78 / (i + 1) ** 0.66).toFixed(4)}
           />
         ))}
       </g>
@@ -94,7 +94,8 @@ function Sound() {
                   55 *
                     Math.abs(Math.sin(i * 0.72)) *
                     Math.abs(Math.sin(i * 0.38)))
-            return `M${290 + 8 * a} ${116 - h}v${2 * h}`
+            // Keep the SVG identical across engines that round exp and sin differently.
+            return `M${290 + 8 * a} ${(116 - h).toFixed(2)}v${(2 * h).toFixed(2)}`
           }).join(' ')}
         />
       </g>
