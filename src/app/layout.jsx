@@ -1,6 +1,4 @@
-// IBM Plex, self-hosted (SIL OFL 1.1). The `latin-` entry points ship one
-// @font-face per weight; the bare ones pull six subsets we never render.
-// Weights here must stay in step with the faces the theme actually asks for.
+import '@fontsource-variable/geist'
 import '@fontsource/ibm-plex-sans/latin-400.css'
 import '@fontsource/ibm-plex-sans/latin-600.css'
 import '@fontsource/ibm-plex-sans/latin-700.css'
@@ -8,6 +6,8 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 
 import '../index.css'
+import '../resume.css'
+import '../secondary.css'
 import { env } from 'node:process'
 import {
   openGraphImages,
@@ -22,8 +22,8 @@ import { Analytics } from '@vercel/analytics/next'
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Divyang Chauhan — Principal Software Engineer',
-    template: '%s — Divyang Chauhan',
+    default: 'Divyang Chauhan | Principal Software Engineer',
+    template: '%s | Divyang Chauhan',
   },
   description: siteDescription,
   authors: [{ name: 'Divyang Chauhan' }],
@@ -49,12 +49,20 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f6f7fb',
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try { if(localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch {}",
+          }}
+        />
+      </head>
       <body>
         {children}
         {env.VERCEL === '1' && <Analytics />}

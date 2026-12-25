@@ -1,118 +1,59 @@
-# Divyang Chauhan — Portfolio
+# Divyang Chauhan
 
-Personal portfolio site for [divyang.dev](https://www.divyang.dev).
+[divyang.dev](https://www.divyang.dev) is a personal portfolio and blog about security, AI and software engineering. Next.js 16 prerenders the home page, blog, articles, résumé and 404 page. React 19 handles the mobile menu, theme switch, project filters and case study dialogs.
 
-## Tech stack
-
-- **Next.js 16** (App Router) + **React 19**
-- **Vercel** (hosting + deploys)
-- **pnpm** — the repo is pinned to a version via `packageManager`, so use it rather than npm or yarn
-
-Every route is prerendered to static HTML at build time; nothing here needs a
-server runtime. Routes are server components by default — `'use client'` marks
-the few small islands that need browser state.
+<p>
+  <img src="docs/desktop.png" width="75%" alt="Desktop home page in light mode" />
+  <img src="docs/mobile.png" width="23%" alt="Mobile home page in dark mode" />
+</p>
 
 ## Local setup
 
-```bash
+Use Node 22 and the pnpm version in `package.json`.
+
+```sh
 pnpm install
-pnpm dev                # http://localhost:3000
-pnpm build              # prerenders every route into .next/
-pnpm start              # serve the production build
+pnpm dev
 ```
+
+The development server uses [localhost:3000](http://localhost:3000) by default. For a production build, run `pnpm build` and then `pnpm start`.
 
 ## Checks
 
-```bash
-pnpm lint               # eslint
-pnpm format:check       # prettier (pnpm format to write)
-pnpm test:e2e           # playwright
-```
-
-CI runs all three on every pull request, on Node 22.
-
-`test:e2e` builds and starts the production server itself, so there is nothing
-to run first — but it does need the browser once:
-
-```bash
+```sh
+pnpm lint
+pnpm format:check
+pnpm test:indexnow
 pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-The suite is one spec covering layout at six widths, the case-study and filter
-interactions, per-route metadata, and the icon/manifest/crawler assets.
+Playwright starts a production build on port 4173. The tests cover mobile and desktop layouts, keyboard navigation, theme persistence, filters, case studies, blog navigation, résumé printing, metadata and public assets. The suite also runs the cookie example readers can download.
 
-## Generated assets
+## Updating the site
 
-Two scripts write into `public/`. Both are run by hand and their output is
-committed — neither runs at build time.
+- Edit the case studies and filter tags in `src/data/projects.jsx`. Put new project artwork in `src/components/ProjectVisual.jsx` and update the category labels in `src/components/Projects.jsx`.
+- Give each post a page in `src/app/blog/<slug>/page.jsx` and use the shared `Article` component. List the newest post first in `src/data/posts.js` and add its URL to `public/sitemap.xml` and `scripts/submit-indexnow.test.mjs`. The home page shows the first two posts. The full list lives at `/blog`.
+- The landing page uses Geist and IBM Plex Mono. The résumé also uses IBM Plex Sans. Fontsource bundles all three locally.
+- Change the palette and shared layout in `src/index.css`. The project gallery and case studies use `src/components/Projects.css`. The knot and its labels use `src/components/Intersection.module.css`.
+- Keep the résumé in `src/components/Resume.jsx` and the downloadable PDF in `public/assets/` in sync. The print rules in `src/resume.css` fit the sheet on one 230 mm by 297 mm page.
+- Keep the résumé links as ordinary anchors. Browser Back then restores the previous section of the home page. `HashScroll` accounts for the sticky navigation bar.
+- Next.js replaces the entire Open Graph or Twitter object when a route defines its own. Routes import the shared social card metadata from `src/app/site-metadata.js`.
 
-```bash
-pnpm icons              # favicon + PWA icon set
-pnpm og                 # the 1200x630 social card
+## Artwork
+
+Run these commands after editing the corresponding artwork. Commit the generated files in `public/` with the changes.
+
+```sh
+pnpm icons  # Favicon and app icons drawn from src/brand.js
+pnpm knot   # The grayscale WebP mask for both themes
+pnpm og     # The 1200 by 630 social card
 ```
 
-When the social card changes, give the generated file a new name and update
-`src/app/site-metadata.js`, the generator, and its tests together. Social
-networks cache previews by URL, so overwriting an existing image path can leave
-old artwork visible after deployment.
-
-Both render in Playwright — `pnpm og` draws the card from the same design
-tokens the site uses — so they need the browser installed as above. The résumé
-PDF at
-`public/assets/` is maintained by hand and must be kept in step with the
-`/resume` route.
+The knot and social card scripts use Playwright Chromium. The home page colors the knot with a CSS gradient. When changing the social card, give the PNG a new URL in `src/app/site-metadata.js` and update its tests so social networks fetch the new image.
 
 ## Deployment
 
-Pushes to `master` deploy to production at
-[divyang.dev](https://www.divyang.dev); pull requests get a preview URL.
+Pushes to `master` deploy to [divyang.dev](https://www.divyang.dev) through Vercel. Pull requests get preview URLs. Keep the Next.js framework preset in `vercel.json` because this Vercel project originally used Vite. Vercel sets `VERCEL=1` to enable analytics. Local builds need no environment variables.
 
-`vercel.json` sets the framework preset. It is not optional — the Vercel
-project predates the Next.js migration, and a preset set on the project wins
-over auto-detection, so without it the build looks for a Vite `dist/`.
-
-No environment variables are required locally. Web Analytics is enabled only
-when Vercel sets `VERCEL=1` at build time; local production builds do not
-request Vercel-only endpoints.
-
-After Vercel reports a successful Production deployment, the
-`Notify IndexNow` GitHub workflow submits every URL in `public/sitemap.xml` to
-the global IndexNow endpoint. `public/indexnow-key.txt` is the required public
-ownership proof. The workflow can also be run manually from GitHub Actions;
-`pnpm indexnow` performs the same live submission locally.
-
-## Project structure
-
-```
-src/
-  app/                  # routes, layout, and per-route metadata
-  components/           # the sections each route composes
-  data/                 # project copy and case studies
-  theme.js              # design tokens (colours, type, the section kicker)
-  index.css             # portfolio styles, responsive layouts, and print rules
-public/                 # static assets, served from the site root
-scripts/                # asset generators (see above)
-tests/                  # playwright spec
-```
-
-## Conventions worth knowing
-
-**Preserve the existing design system.** Portfolio styles and CSS tokens live in
-`src/index.css`; the résumé, 404 page, and social-card generator also use
-`src/theme.js`. Keep responsive and print overrides in CSS, where inline styles
-cannot override them.
-
-**Next merges metadata shallowly.** A page exporting its own `openGraph` or
-`twitter` object replaces the layout's rather than merging into it, silently
-dropping the social card. Anything a route has to restate lives in
-`src/app/site-metadata.js` to be spread back in, and a test asserts every route
-still carries a full card.
-
-**The canonical URLs have no trailing slash.** Next normalises the root that
-way and ignores an absolute URL that disagrees, so `public/sitemap.xml` and the
-JSON-LD follow it rather than fight it.
-
-**Fonts are self-hosted** from `@fontsource`, one `@font-face` per weight via
-the `latin-` entry points. A test fails the build if anything requests a font
-CDN. This is why the site does not use `next/font`: `scripts/generate-og.mjs`
-reads those `.woff2` files out of `node_modules` to draw the social card.
+The Notify IndexNow workflow submits the URLs in `public/sitemap.xml` after each successful production deployment. The public ownership key is in `public/indexnow-key.txt`. Running `pnpm indexnow` makes a live submission.

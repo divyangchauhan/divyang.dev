@@ -1,0 +1,116 @@
+.blog :global(.section-head) {
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.blog h1 {
+  font-size: clamp(42px, 5vw, 64px);
+}
+.entry + .entry {
+  border-top: 1px solid var(--line);
+  margin-top: 30px;
+  padding-top: 30px;
+}
+.entry a {
+  display: grid;
+  grid-template-columns: clamp(168px, 19vw, 244px) 1fr auto;
+  align-items: center;
+  gap: clamp(24px, 3.25vw, 48px);
+  border-radius: 10px;
+}
+.art {
+  width: 100%;
+  aspect-ratio: 1.7;
+  border-radius: 11px;
+  background-size: cover;
+  background-position: center;
+}
+.navigation {
+  background-image: url('/assets/blog-navigation.svg');
+  background-color: #e3eaff;
+}
+.cookie {
+  background-image: url('/assets/blog-cookie.svg');
+  background-color: #0b1f47;
+}
+.meta {
+  display: flex;
+  gap: 7px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.meta time {
+  font: 13px/1.5 var(--mono);
+  color: var(--muted);
+}
+.copy :is(h2, h3) {
+  margin: 10px 0 8px;
+  font-weight: 600;
+  font-size: clamp(25px, 2.35vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  transition: color 0.2s;
+  text-wrap: pretty;
+}
+.copy p {
+  font-size: clamp(16px, 1.27vw, 18px);
+  line-height: 1.55;
+  letter-spacing: -0.016em;
+  color: var(--muted);
+  margin: 0;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+.entry a > svg {
+  font-size: 28px;
+  margin-inline: 10px;
+  stroke-width: 1.6;
+}
+.entry a:is(:hover, :focus-visible) :is(h2, h3, svg) {
+  color: var(--blue);
+}
+@media (max-width: 940px) {
+  .entry a {
+    grid-template-columns: 174px 1fr;
+    gap: 22px;
+  }
+  .entry a > svg {
+    display: none;
+  }
+  .meta {
+    column-gap: 14px;
+  }
+  .meta time {
+    font-size: 12px;
+  }
+  .meta span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 700px) {
+  .entry a {
+    display: block;
+  }
+  .entry a > svg {
+    display: block;
+    color: var(--blue);
+    margin: 12px 0 0;
+    font-size: 22px;
+  }
+  .art {
+    aspect-ratio: 2.04;
+    background-size: 100% auto;
+    margin-bottom: 20px;
+  }
+  .copy p {
+    font-size: 15px;
+  }
+  .entry + .entry {
+    padding-top: 26px;
+    margin-top: 24px;
+  }
+  .blog :global(.section-head) {
+    margin-bottom: 22px;
+  }
+}

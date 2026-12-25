@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "knot": "node scripts/generate-knot.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -14,9 +15,10 @@
     "test:indexnow": "node --test scripts/submit-indexnow.test.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "og": "node scripts/generate-og.mjs",
-    "test:e2e": "playwright test tests/portfolio.spec.js --workers=1"
+    "test:e2e": "playwright test --workers=1"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@vercel/analytics": "^2.0.1",
@@ -34,6 +36,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.9.0",
-    "prettier": "^3.9.6"
+    "prettier": "^3.9.6",
+    "sharp": "0.35.3"
   }
 }
