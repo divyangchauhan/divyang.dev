@@ -284,23 +284,8 @@ main:focus,
   text-transform: uppercase;
   letter-spacing: 0.075em;
 }
-.hero-eyebrow {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  margin-left: 5px;
-  font-size: 13px;
-}
-.status-dot {
-  display: inline-block;
-  background: var(--blue);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--blue) 11%, transparent);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
 .hero h1 {
-  margin: 26px 0 26px -0.047em;
+  margin: 0 0 26px -0.047em;
   font-size: clamp(76px, 8.28vw, 118px);
   font-weight: 630;
   line-height: 0.965;
@@ -448,9 +433,6 @@ main:focus,
   .nav-actions {
     gap: 8px;
   }
-  .hero-eyebrow {
-    font-size: 12px;
-  }
   .hero-inner {
     padding-block: 60px;
   }
@@ -482,13 +464,10 @@ main:focus,
   }
   .hero h1 {
     font-size: 8.5vw;
-    margin-block: 22px;
+    margin-bottom: 22px;
   }
   .hero-copy p {
     font-size: 18px;
-  }
-  .hero-eyebrow {
-    font-size: 11px;
   }
   .actions {
     margin-top: 28px;
@@ -566,13 +545,10 @@ main:focus,
   }
   .hero h1 {
     font-size: clamp(64px, 16.9vw, 98px);
-    margin-block: 20px;
+    margin-bottom: 20px;
   }
   .hero-copy p {
     font-size: clamp(17px, 4.85vw, 21px);
-  }
-  .hero-eyebrow {
-    font-size: clamp(10px, 2.8vw, 12px);
   }
   .actions {
     margin-top: 25px;

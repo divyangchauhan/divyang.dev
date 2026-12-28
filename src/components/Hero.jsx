@@ -48,10 +48,6 @@ export default function Hero() {
     <header id="top" className="hero">
       <div className="wrap hero-inner">
         <div className="hero-copy">
-          <div className="eyebrow hero-eyebrow">
-            <span className="status-dot" />
-            Principal Software Engineer
-          </div>
           <h1>
             Divyang
             <br />

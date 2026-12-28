@@ -225,14 +225,12 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await expect(page.locator('#top')).toContainText(
     'intersection of security, AI, and software engineering',
   )
+  await expect(page.locator('#top')).not.toContainText(
+    'Principal Software Engineer',
+  )
   await expect(
     page.getByRole('link', { name: 'Get in touch' }),
   ).toHaveAttribute('href', 'mailto:divyang@divyang.dev')
-  await expect(
-    page.locator('#top').getByText('Principal Software Engineer', {
-      exact: true,
-    }),
-  ).toBeVisible()
 
   await page.getByRole('link', { name: 'View work' }).click()
   await expect(page).toHaveURL(/#work$/)
@@ -278,6 +276,9 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await expect(
     experience.getByRole('heading', { name: 'NST Cyber' }),
   ).toHaveCount(2)
+  await expect(
+    experience.getByRole('heading', { name: 'Principal Software Engineer' }),
+  ).toBeVisible()
   await expect(
     experience.getByRole('link', { name: 'View résumé' }),
   ).toHaveAttribute('href', '/resume')
