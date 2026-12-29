@@ -36,6 +36,7 @@ for (const viewport of viewports) {
 
     // Expand the widest case study — the two-column grid is the likeliest
     // source of horizontal overflow on narrow screens.
+    await page.getByRole('button', { name: 'Desktop', exact: true }).click()
     await projectCard(page, 'Cooperative Ledger')
       .getByRole('button', { name: 'Read case study →' })
       .click()
@@ -56,40 +57,42 @@ test('work filters narrow the card list by tag', async ({ page }) => {
   await loadPortfolio(page)
 
   await expect(cardTitles(page)).toHaveText([
+    'Assure',
     'Shruti',
     'Mushak',
-    'Cooperative Ledger',
-    'Assure',
+    'Tigress',
   ])
 
-  await page.getByRole('button', { name: 'Distributed' }).click()
-  await expect(cardTitles(page)).toHaveText(['Assure'])
-
-  await page.getByRole('button', { name: 'Shipped' }).click()
+  await expect(page.locator('#work .filters button')).toHaveText([
+    'Selected',
+    'Security',
+    'AI',
+    'Desktop',
+  ])
+  await page.getByRole('button', { name: 'Desktop' }).click()
   await expect(cardTitles(page)).toHaveText([
     'Shruti',
     'Mushak',
     'Cooperative Ledger',
-    'Assure',
-  ])
-
-  await page.getByRole('button', { name: 'Platform', exact: true }).click()
-  await expect(cardTitles(page)).toHaveText([
-    'Shruti',
-    'Mushak',
-    'Cooperative Ledger',
-    'Assure',
   ])
 
   await page.getByRole('button', { name: 'Security' }).click()
-  await expect(cardTitles(page)).toHaveText(['Assure'])
+  await expect(cardTitles(page)).toHaveText(['Assure', 'Pramana', 'Tigress'])
 
-  await page.getByRole('button', { name: 'Applied AI' }).click()
-  await expect(cardTitles(page)).toHaveText(['Shruti'])
+  await page.getByRole('button', { name: 'AI', exact: true }).click()
+  await expect(cardTitles(page)).toHaveText([
+    'Shruti',
+    'Pramana',
+    'DiffVouch',
+    'Tarpan',
+  ])
 
-  const allButton = page.getByRole('button', { name: 'All', exact: true })
-  await allButton.click()
-  await expect(allButton).toHaveAttribute('aria-pressed', 'true')
+  const selectedButton = page.getByRole('button', {
+    name: 'Selected',
+    exact: true,
+  })
+  await selectedButton.click()
+  await expect(selectedButton).toHaveAttribute('aria-pressed', 'true')
   await expect(cardTitles(page)).toHaveCount(4)
 })
 
@@ -97,8 +100,9 @@ test('case studies expand one at a time', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await loadPortfolio(page)
 
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
   const ledger = projectCard(page, 'Cooperative Ledger')
-  const assure = projectCard(page, 'Assure')
+  const assure = projectCard(page, 'Shruti')
   const ledgerToggle = ledger.getByRole('button')
   const assureToggle = assure.getByRole('button')
 
@@ -115,11 +119,11 @@ test('case studies expand one at a time', async ({ page }) => {
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toBeVisible()
+  await expect(page.getByText('NATIVE STACK & REAL-WORLD BUGS')).toBeVisible()
 
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('MULTI-TENANCY & DATA RESIDENCY')).toHaveCount(0)
+  await expect(page.getByText('NATIVE STACK & REAL-WORLD BUGS')).toHaveCount(0)
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -144,6 +148,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await expect(page).toHaveURL(/#work$/)
   await expect(page.locator('#work')).toBeInViewport()
 
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
   await projectCard(page, 'Cooperative Ledger').getByRole('button').click()
   await expect(
     page.getByRole('link', {
@@ -154,11 +159,6 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     'https://github.com/divyangchauhan/cooperative-ledger',
   )
 
-  await expect(
-    projectCard(page, 'Assure').getByRole('link', {
-      name: /View NST Platform/,
-    }),
-  ).toHaveAttribute('href', 'https://www.nstcyber.ai/nst-platform')
   await expect(page.getByRole('link', { name: 'Tarpan' })).toHaveAttribute(
     'href',
     'https://github.com/divyangchauhan/Tarpan',
@@ -170,6 +170,12 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     }),
   ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
+  await page.getByRole('button', { name: 'Selected', exact: true }).click()
+  await expect(
+    projectCard(page, 'Assure').getByRole('link', {
+      name: /View NST Platform/,
+    }),
+  ).toHaveAttribute('href', 'https://www.nstcyber.ai/nst-platform')
   const experience = page.locator('#experience')
   await expect(
     experience.getByRole('heading', {

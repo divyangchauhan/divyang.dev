@@ -63,11 +63,9 @@ function ProjectCard({ project, open, onToggle }) {
 }
 
 export default function Projects() {
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState('selected')
   const [open, setOpen] = useState(null)
-  const visible = projects.filter(
-    (project) => filter === 'all' || project.tags.includes(filter),
-  )
+  const visible = projects.filter((project) => project.tags.includes(filter))
   return (
     <section id="work" className="wrap section">
       <div className="section-head">
@@ -99,7 +97,7 @@ export default function Projects() {
         ))}
       </div>
       <p className="more">
-        Other projects ·{' '}
+        Other projects · <a href="https://kleros.io">Kleros Atlas</a>,{' '}
         <a href="https://github.com/divyangchauhan/Tarpan">Tarpan</a>,{' '}
         <a href="https://github.com/divyangchauhan/jobsieve">Jobsieve</a>,{' '}
         <a href="https://github.com/divyangchauhan/DiffVouch">DiffVouch</a> and{' '}
