@@ -727,3 +727,28 @@ test('a long 404 path can be read with the keyboard', async ({ page }) => {
     .poll(() => path.evaluate((node) => node.scrollTop))
     .toBeGreaterThan(0)
 })
+
+test('mobile résumé actions stay available and print and download separately', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/resume')
+  await page.evaluate(() => {
+    window.print = () => {
+      window.printRequested = true
+    }
+    window.scrollTo(0, document.body.scrollHeight)
+  })
+  const print = page.getByRole('button', { name: 'Print' })
+  const download = page.getByRole('link', { name: 'Download PDF' })
+  await expect(print).toBeInViewport()
+  await expect(download).toBeInViewport()
+  await print.click()
+  await expect.poll(() => page.evaluate(() => window.printRequested)).toBe(true)
+  const pending = page.waitForEvent('download')
+  await download.click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Divyang-Chauhan-Resume.pdf')
+  expect(await file.failure()).toBeNull()
+})

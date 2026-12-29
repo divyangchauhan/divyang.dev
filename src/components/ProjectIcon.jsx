@@ -1,9 +1,12 @@
 const icons = {
   pramana: (
     <>
-      <path fill="#095a5c" d="M2 1h12v9h-2v2h-2v2H6v-2H4v-2H2z" />
-      <path fill="#48d6bc" d="M4 3h8v6h-2v2H6V9H4z" />
-      <path fill="white" d="M7 4h2v4H7zM7 9h2v2H7z" />
+      <path
+        fill="#194491"
+        d="M4 0h5v1h2v2h1v6h-1v1h1v1h1v1h1v1h1v1h1v2h-3v-1h-1v-1h-1v-1h-1v-1H9v-1H3v-1H1V8H0V4h1V2h1V1h2z"
+      />
+      <path fill="#73afff" d="M4 2h4v1h2v5H8v1H4V8H2V4h2z" />
+      <path fill="white" d="M4 3h3v1H5v2H3V4h1z" />
     </>
   ),
   atlas: (

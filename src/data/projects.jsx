@@ -260,9 +260,9 @@ export const projects = [
       label: 'GitHub',
     },
     summary:
-      'A pull request can change the review rules in the same patch it asks you to review. Which version of those rules should the reviewer use?',
+      'DiffVouch checks Git changes against a review policy. What happens when the pull request changes that policy?',
     caseStudy: {
-      heading: 'Reviewing a change to the rules',
+      heading: 'Which rules apply?',
       body: (
         <>
           <p>
@@ -271,9 +271,8 @@ export const projects = [
             review. The new policy takes effect once the change lands.
           </p>
           <p>
-            Publishing is a separate decision. You can read the results in your
-            terminal or opt in to posting a GitHub review. Before posting,
-            DiffVouch checks both ends of the pull request again so a new push
+            You can keep the results in your terminal or post a GitHub review.
+            Before posting, DiffVouch checks both commits again so a new push
             doesn&apos;t leave comments on the wrong revision.
           </p>
         </>
@@ -292,7 +291,7 @@ export const projects = [
     name: 'Tarpan',
     tags: ['ai'],
     description:
-      'Turns a death certificate into letters for banks, insurers and public agencies. Families review each letter before sending it.',
+      'Claude reads a death certificate. Tarpan fills in letter templates for banks, insurers and public agencies.',
     tech: ['NestJS', 'Python', 'AWS Lambda', 'SQS'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Tarpan',

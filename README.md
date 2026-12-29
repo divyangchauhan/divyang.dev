@@ -97,10 +97,9 @@ tests/                  # playwright spec
 
 ## Conventions worth knowing
 
-**Preserve the existing design system.** Portfolio styles and CSS tokens live in
-`src/index.css`; the résumé, 404 page, and social-card generator also use
-`src/theme.js`. Keep responsive and print overrides in CSS, where inline styles
-cannot override them.
+**Preserve the existing design system.** The portfolio, résumé and 404 page
+share the styles and CSS variables in `src/index.css`. The social card generator
+reads its colors from `src/theme.js`. Keep responsive and print rules in CSS.
 
 **Next merges metadata shallowly.** A page exporting its own `openGraph` or
 `twitter` object replaces the layout's rather than merging into it, silently

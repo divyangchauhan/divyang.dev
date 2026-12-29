@@ -367,6 +367,20 @@ button:focus-visible,
     margin-top: 14px;
   }
 }
+@media screen and (max-width: 920px) and (min-height: 480px) {
+  .bp-resume-page {
+    padding-top: 0;
+  }
+  .resume-actions {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 8px 5%;
+    background: #e9ebf2;
+    border-bottom: 1px solid var(--rule);
+  }
+}
 @media screen and (max-width: 560px) {
   .bp-resume-header {
     text-align: left;
@@ -706,13 +720,14 @@ a:not(.action, .brand, .nav-contact):hover,
   text-wrap: pretty;
 }
 .tags {
+  gap: 5px;
   margin-top: auto;
 }
 .tags span {
   font: 13px var(--mono);
   border-radius: 5px;
   background: #f1f4fb;
-  padding: 5px 7px;
+  padding: 5px 6px;
   color: var(--text);
 }
 .project-actions,
@@ -797,6 +812,10 @@ a:not(.action, .brand, .nav-contact):hover,
   letter-spacing: -0.02em;
   text-transform: none;
   color: var(--ink);
+}
+.case-intro p,
+.bp-prose {
+  max-width: 68ch;
 }
 .case-intro p {
   margin: 0;
@@ -936,6 +955,7 @@ a:not(.action, .brand, .nav-contact):hover,
 }
 .job ul {
   margin: 12px 0 16px;
+  max-width: 70ch;
   padding-left: 19px;
   color: var(--text);
   line-height: 1.6;
@@ -952,20 +972,24 @@ a:not(.action, .brand, .nav-contact):hover,
   text-wrap: pretty;
 }
 .skills-grid ul {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
   margin: 0;
   padding: 0;
-  gap: 7px 8px;
+  text-wrap: balance;
 }
 .skills-grid li {
-  font-size: 15px;
-  line-height: 1.5;
-  background: #f3f5fc;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-right: 16px;
+  line-height: 1.85;
   color: var(--text);
-  padding: 4px 9px;
-  border-radius: 5px;
+}
+.skills-grid li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: #6e78ce;
+  transform: translateY(-0.18em);
 }
 
 .skills-grid {
@@ -1116,7 +1140,11 @@ a:not(.action, .brand, .nav-contact):hover,
     grid-template-columns: 1fr;
   }
   .job {
-    gap: 16px;
+    gap: 12px;
+  }
+  .job strong {
+    font-size: 18px;
+    color: var(--accent);
   }
   .section-head {
     margin-bottom: 24px;
@@ -1167,11 +1195,13 @@ a:not(.action, .brand, .nav-contact):hover,
   .case-detail {
     display: none;
   }
+}
+@media (max-width: 380px), (min-width: 721px) and (max-width: 760px) {
   .tags {
     gap: 4px;
   }
   .tags span {
-    padding-inline: 5px;
+    padding-inline: 4px;
     font-size: 12px;
   }
 }

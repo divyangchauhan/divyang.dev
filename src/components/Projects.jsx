@@ -89,7 +89,11 @@ function CaseStudy({ project, close }) {
         <h4>{study.heading}</h4>
         {study.body}
       </div>
-      {study.stack && <p className="case-stack">{study.stack}</p>}
+      {study.stack && (
+        <p className="case-stack">
+          <strong>Built with</strong> {study.stack}
+        </p>
+      )}
       <div className="case-actions">
         <button
           className="case-close"
@@ -205,7 +209,7 @@ export default function Projects() {
         {cards}
       </div>
       <div className="more">
-        <strong>Other projects</strong>
+        <strong>More project links</strong>
         {otherProjects
           .filter(
             ([, url]) => !visible.some((p) => p.productLink?.href === url),
