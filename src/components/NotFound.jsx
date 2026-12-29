@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Nav from './Nav'
-import RequestedPath from './RequestedPath'
+import RequestedPath, { ReportLink } from './RequestedPath'
 
 const destinations = [
   ['Projects', '/#work'],
@@ -24,12 +24,7 @@ export default function NotFound() {
             <Link href="/" className="action primary">
               ← Back home
             </Link>
-            <a
-              className="action"
-              href="mailto:divyang@divyang.dev?subject=Broken%20link%20on%20divyang.dev"
-            >
-              Report a broken link
-            </a>
+            <ReportLink />
           </div>
           <nav aria-label="Suggested pages">
             {destinations.map(([label, href]) => (

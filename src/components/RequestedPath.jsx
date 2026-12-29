@@ -26,11 +26,23 @@ function readPath() {
   return path
 }
 
-// useSyncExternalStore rather than an effect: it renders the server snapshot
-// during SSR *and* hydration, then swaps in the client one — which is what
-// keeps reading a browser-only value from being a hydration mismatch.
-export default function RequestedPath() {
-  const path = useSyncExternalStore(subscribe, readPath, () => fallback)
+function useRequestedPath() {
+  return useSyncExternalStore(subscribe, readPath, () => fallback)
+}
 
-  return <span>{path}</span>
+export default function RequestedPath() {
+  return <span>{useRequestedPath()}</span>
+}
+
+export function ReportLink() {
+  // Exclude query strings and fragments. They can contain private values.
+  const path = useRequestedPath()
+  return (
+    <a
+      className="action"
+      href={`mailto:divyang@divyang.dev?subject=Broken%20link%20on%20divyang.dev&body=${encodeURIComponent(path)}`}
+    >
+      Report a broken link
+    </a>
+  )
 }

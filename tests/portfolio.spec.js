@@ -114,8 +114,11 @@ test('case studies expand one at a time', async ({ page }) => {
   await expect(ledgerToggle).toHaveAccessibleName(
     'Close case study for Cooperative Ledger',
   )
-  await expect(ledger.getByText('STACK & FACTS')).toBeVisible()
-  await expect(ledger.getByText('Hosting cost', { exact: true })).toBeVisible()
+  const study = page.getByRole('region', {
+    name: 'Cooperative Ledger case study',
+  })
+  await expect(study.getByText('STACK & FACTS')).toBeVisible()
+  await expect(study.getByText('Hosting cost', { exact: true })).toBeVisible()
 
   // Opening another card closes the first.
   await assureToggle.click()
@@ -642,8 +645,10 @@ for (const width of [320, 768, 1280]) {
     await first.locator('button[aria-expanded]').click()
     const toggle = last.locator('button[aria-expanded]')
     await toggle.click()
-    await expect(first.locator('.bp-case')).toHaveCount(0)
-    const study = last.locator('.bp-case')
+    await expect(
+      page.getByRole('region', { name: 'Assure case study' }),
+    ).toHaveCount(0)
+    const study = page.getByRole('region', { name: 'Tigress case study' })
     await expect(study).toBeInViewport()
     await expect(async () => {
       const top = (await study.boundingBox()).y
@@ -663,7 +668,13 @@ test('a long missing URL keeps the 404 status visible on tablets', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
-  await page.goto('/missing/' + 'a'.repeat(60))
+  const path = '/missing/' + 'a'.repeat(60)
+  await page.goto(path + '?token=private#fragment')
+  const report = page.getByRole('link', { name: 'Report a broken link' })
+  await expect(report).toHaveAttribute('href', /body=%2Fmissing%2F/)
+  expect(
+    new URL(await report.getAttribute('href')).searchParams.get('body'),
+  ).toBe(path)
   const request = page.locator('.bp-404-req')
   await expect(request).toContainText('/missing/' + 'a'.repeat(60))
   expect(
@@ -676,4 +687,29 @@ test('a long missing URL keeps the 404 status visible on tablets', async ({
     await request.evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBe(true)
   await expect(request.getByText('→ 404', { exact: true })).toBeInViewport()
+})
+
+test('Tab follows the card row before entering an expanded study', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await loadPortfolio(page)
+  const toggle = projectCard(page, 'Assure').getByRole('button')
+  await toggle.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(projectCard(page, 'Assure').getByRole('link')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(projectCard(page, 'Shruti').getByRole('button')).toBeFocused()
+
+  await page.setViewportSize({ width: 375, height: 720 })
+  await expect(page.locator('.project:first-child + .bp-case')).toBeVisible()
+  await toggle.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('button', { name: 'Close case study', exact: true }),
+  ).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeFocused()
 })

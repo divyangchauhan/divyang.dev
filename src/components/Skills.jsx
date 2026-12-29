@@ -3,11 +3,11 @@ const groups = [
     label: 'AI SYSTEMS',
     items: [
       'Agent orchestration',
-      'tool calling',
-      'structured outputs',
-      'context isolation',
-      'evaluation harnesses',
-      'regression testing',
+      'Tool calling',
+      'Structured outputs',
+      'Context isolation',
+      'Evaluation harnesses',
+      'Regression testing',
     ],
   },
   {

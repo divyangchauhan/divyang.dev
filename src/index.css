@@ -51,7 +51,7 @@ button:focus-visible {
     scroll-behavior: auto;
   }
   * {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     animation: none !important;
   }
 }
@@ -109,6 +109,8 @@ button:focus-visible {
   margin: 24px 0;
 }
 .bp-404-req span:first-child {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
   max-height: 8em;
   overflow: auto;
@@ -306,6 +308,9 @@ button:focus-visible {
     padding-bottom: 18px;
   }
   .bp-resume-contacts {
+    display: grid;
+    grid-template-columns: auto auto;
+    text-align: left;
     font-size: 13px;
     gap: 0 22px;
     margin-top: 12px;
@@ -349,13 +354,16 @@ button:focus-visible {
   .bp-resume-entry + .bp-resume-entry {
     margin-top: 25px;
   }
+  .bp-resume-entry + .bp-resume-entry:has(> .bp-resume-row:first-child) {
+    margin-top: 14px;
+  }
 }
 @media screen and (max-width: 560px) {
   .bp-resume-header {
     text-align: left;
   }
   .bp-resume-contacts {
-    display: grid;
+    grid-template-columns: 1fr;
     justify-content: start;
   }
 
@@ -481,10 +489,10 @@ button:focus-visible {
   left: 12px;
   padding: 0 16px;
   background: white;
-  transform: translateY(-150%);
 }
-.bp-nav .skip:focus {
-  transform: none;
+.bp-nav .skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 .sr-only {
   position: absolute;
@@ -494,7 +502,7 @@ button:focus-visible {
   clip-path: inset(50%);
 }
 a:not(.action, .brand, .nav-contact):hover,
-.project button:hover {
+:is(.project-actions, .case-actions) button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -572,7 +580,9 @@ a:not(.action, .brand, .nav-contact):hover,
   border: 1px solid #c3c9e6;
   background: white;
   color: var(--ink);
-  transition: 0.18s;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s;
 }
 .action:hover,
 .nav-contact:hover {
@@ -613,7 +623,7 @@ a:not(.action, .brand, .nav-contact):hover,
   gap: 7px;
 }
 .filters button,
-.project button {
+:is(.project-actions, .case-actions) button {
   cursor: pointer;
   font-weight: 600;
   background: none;
@@ -643,14 +653,7 @@ a:not(.action, .brand, .nav-contact):hover,
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
-/* Place a study after its row of cards, keeping it next to its trigger in reading order. */
-.project-grid {
-  grid-auto-flow: dense;
-}
 .project {
-  display: contents;
-}
-.project-card {
   display: flex;
   flex-direction: column;
   padding: 26px 28px 12px;
@@ -660,11 +663,11 @@ a:not(.action, .brand, .nav-contact):hover,
   box-shadow: 0 3px 7px #18204006;
   transition: border-color 0.2s;
 }
-.project-card:hover,
-.project-card:focus-within {
+.project:hover,
+.project:focus-within {
   border-color: #9da9ed;
 }
-.project-card:has([aria-expanded='true']) {
+.project:has([aria-expanded='true']) {
   border-color: var(--accent);
   background: #f8faff;
 }
@@ -680,7 +683,7 @@ a:not(.action, .brand, .nav-contact):hover,
   margin: 0;
   line-height: 1.2;
 }
-.project-card p {
+.project p {
   margin: 15px 0 20px;
   text-wrap: pretty;
 }
@@ -707,8 +710,7 @@ a:not(.action, .brand, .nav-contact):hover,
   padding-top: 6px;
   border-top: 1px solid var(--rule);
 }
-.project button,
-.project a,
+:is(.project-actions, .case-actions) :is(button, a),
 .more a,
 .section-head a,
 .footer-line a {
@@ -719,7 +721,7 @@ a:not(.action, .brand, .nav-contact):hover,
   font-weight: 600;
   gap: 6px;
 }
-.project button {
+:is(.project-actions, .case-actions) button {
   padding: 0;
   color: var(--accent);
 }
@@ -753,12 +755,12 @@ a:not(.action, .brand, .nav-contact):hover,
   grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
   grid-template-rows: auto 1fr auto;
 }
-.bp-case h4 {
+.bp-case h3 {
   font-size: 26px;
   margin: 0 0 12px;
   letter-spacing: -0.035em;
 }
-.bp-case h5,
+.bp-case h4,
 .skills-grid h3 {
   font: 600 14px/1.5 var(--mono);
   letter-spacing: 0.055em;
@@ -766,7 +768,7 @@ a:not(.action, .brand, .nav-contact):hover,
   color: var(--accent);
   margin: 0 0 10px;
 }
-.bp-case h5 {
+.bp-case h4 {
   text-wrap: balance;
 }
 .case-intro p {
@@ -805,9 +807,11 @@ a:not(.action, .brand, .nav-contact):hover,
   font-weight: 600;
   margin: 3px 0 0;
 }
-.case-facts p {
+.case-stack {
+  grid-column: 1/-1;
   font: 13px/1.7 var(--mono);
-  margin: 18px 0 4px;
+  margin: 0;
+  text-wrap: pretty;
 }
 .case-actions {
   grid-column: 1/-1;
@@ -820,13 +824,17 @@ a:not(.action, .brand, .nav-contact):hover,
   border-top: 1px solid var(--rule);
 }
 @media (min-width: 1230px) {
-  .project-grid:has(> :nth-child(3):last-child) {
+  .project-grid:has(> article:nth-of-type(3):last-of-type) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 1229px) {
-  .project-grid > :last-child:nth-child(odd) .project-card {
+@media (min-width: 721px) and (max-width: 1229px) {
+  .project-grid > article:last-of-type:nth-of-type(odd) {
     grid-column: 1/-1;
+  }
+  .project-grid > article:last-of-type:nth-of-type(odd) .project-actions {
+    justify-content: flex-start;
+    column-gap: 28px;
   }
 }
 @media (max-width: 900px) {
@@ -847,9 +855,6 @@ a:not(.action, .brand, .nav-contact):hover,
   }
   .case-facts dt {
     font-size: 13px;
-  }
-  .case-facts p {
-    margin-top: 12px;
   }
   .bp-case {
     grid-template-rows: none;
@@ -961,7 +966,7 @@ a:not(.action, .brand, .nav-contact):hover,
   .hero p {
     font-size: 17px;
   }
-  .project-card {
+  .project {
     padding: 22px 20px 10px;
   }
   .project-actions {
@@ -1075,7 +1080,7 @@ a:not(.action, .brand, .nav-contact):hover,
     font-size: 13px;
     padding: 7px 10px;
   }
-  .project-card {
+  .project {
     padding: 20px 18px 8px;
   }
   .bp-case {
@@ -1110,8 +1115,8 @@ a:not(.action, .brand, .nav-contact):hover,
   .case-actions button {
     font-size: 14px;
   }
-  .case-actions {
-    gap: 0 8px;
+  .case-detail {
+    display: none;
   }
   .tags {
     gap: 4px;

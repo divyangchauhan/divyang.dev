@@ -38,7 +38,7 @@ export const projects = [
       ),
       asideHeading: 'OWNERSHIP & IMPACT',
       stack:
-        'TypeScript · NestJS · AWS Lambda · MongoDB · CASL.js · Kafka · Cognito · Angular · Terraform · Cypress',
+        'TypeScript, NestJS, AWS Lambda, MongoDB, CASL.js, Kafka, Cognito, Angular, Terraform, Cypress',
       metrics: [
         ['Role', 'Founding engineer to team lead'],
         ['Backend authored', '~70%'],
@@ -80,7 +80,7 @@ export const projects = [
       ),
       asideHeading: 'STACK & FACTS',
       stack:
-        'C# / .NET 8 · WinUI 3 · WASAPI · Silero VAD · whisper.cpp · CrispASR · llama.cpp · OpenVINO · SQLite',
+        'C#, .NET 8, WinUI 3, WASAPI, Silero VAD, whisper.cpp, CrispASR, llama.cpp, OpenVINO, SQLite',
       metrics: [
         ['Inference', 'On-device transcription and editing'],
         ['Models', 'Native, South Asian and East Asian English'],
@@ -122,11 +122,11 @@ export const projects = [
         </>
       ),
       asideHeading: 'STACK & FACTS',
-      stack: 'Rust · Win32 · HID++ 2.0 · Ply / OpenGL · TOML',
+      stack: 'Rust, Win32, HID++ 2.0, Ply, OpenGL, TOML',
       metrics: [
         ['Idle RAM', 'About 1.5 MB'],
-        ['Devices', 'MX Master 1–4 · MX Vertical'],
-        ['Distribution', 'Microsoft Store · winget · Scoop'],
+        ['Devices', 'MX Master 1–4, MX Vertical'],
+        ['Distribution', 'Microsoft Store, winget, Scoop'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Mushak',
@@ -164,10 +164,10 @@ export const projects = [
         </>
       ),
       asideHeading: 'STACK & FACTS',
-      stack: 'C# / .NET 10 · WPF · SQLite · ClosedXML',
+      stack: 'C#, .NET 10, WPF, SQLite, ClosedXML',
       metrics: [
         ['Hosting cost', '$0 with local SQLite'],
-        ['Data exchange', 'Validated Excel import / export'],
+        ['Data exchange', 'Validated Excel import and export'],
         ['Status', 'In active use'],
       ],
       link: {
@@ -208,7 +208,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'The evaluation set',
-      stack: 'Python · Solidity · Foundry · Slither',
+      stack: 'Python, Solidity, Foundry, Slither',
       metrics: [
         ['Test contracts', '9 original and 9 patched'],
         ['Known bugs', '14 across 11 categories'],
@@ -244,7 +244,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'In production',
-      stack: 'TypeScript · NestJS · PostgreSQL · viem · Node.js',
+      stack: 'TypeScript, NestJS, PostgreSQL, viem, Node.js',
       metrics: [
         ['Networks', 'Ethereum, Gnosis and Arbitrum'],
         ['Event consumers', '23+'],
@@ -283,7 +283,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'Review options',
-      stack: 'Go · Git · GitHub Apps',
+      stack: 'Go, Git, GitHub Apps',
       metrics: [
         ['Scope', 'Working tree, staged changes, branch or pull request'],
         ['Output', 'Terminal, JSON or GitHub review'],
@@ -323,8 +323,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'Document processing',
-      stack:
-        'React · NestJS · PostgreSQL · Python · Pydantic · WeasyPrint · AWS',
+      stack: 'React, NestJS, PostgreSQL, Python, Pydantic, WeasyPrint, AWS',
       metrics: [
         ['Institution types', '16'],
         ['Templates', '15, with one shared by two types'],
@@ -359,7 +358,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'My part of Tigress',
-      stack: 'Python · Django REST Framework · Celery · MySQL',
+      stack: 'Python, Django REST Framework, Celery, MySQL',
       metrics: [
         ['Responsibilities', 'Backend API, database design and deployment'],
         ['Database size', 'Over 10 million records'],
@@ -399,7 +398,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'Job inbox',
-      stack: 'Next.js · TypeScript · Neon Postgres · Clerk',
+      stack: 'Next.js, TypeScript, Neon Postgres, Clerk',
       metrics: [
         ['Shared', 'Listings and first-seen dates'],
         ['Per account', 'Preferences, applications and alerts'],
