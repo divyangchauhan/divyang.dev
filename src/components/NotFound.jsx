@@ -22,7 +22,7 @@ export default function NotFound() {
           </div>
           <div className="actions">
             <Link href="/" className="action primary">
-              ← Back home
+              <span aria-hidden="true">←</span> Back home
             </Link>
             <ReportLink />
           </div>

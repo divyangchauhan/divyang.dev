@@ -40,7 +40,8 @@ button {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.bp-404-req [tabindex]:focus-visible {
   outline: 2px solid #2f3ad1;
   outline-offset: 3px;
   border-radius: 4px;
@@ -112,9 +113,11 @@ button:focus-visible {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.bp-404-req [tabindex] {
   max-height: 8em;
   overflow: auto;
-  color: var(--ink);
 }
 .bp-404-req span:last-child {
   white-space: nowrap;
@@ -154,6 +157,12 @@ button:focus-visible {
   .bp-404-req {
     padding: 12px;
     font-size: 13px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .bp-404-req span:first-child {
+    flex-basis: 100%;
+    order: 1;
   }
 }
 
@@ -188,10 +197,10 @@ button:focus-visible {
   margin: 0 auto;
   background: #fff;
   color: #3a3f4d;
-  padding: 11mm 12mm;
+  padding: 9mm 10mm;
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 10pt;
-  line-height: 1.23;
+  font-size: 10.5pt;
+  line-height: 1.32;
   box-shadow: 0 20px 60px -30px rgba(20, 30, 80, 0.4);
   border-radius: 4px;
 }
@@ -225,10 +234,10 @@ button:focus-visible {
   justify-content: center;
   gap: 3px 8px;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 8pt;
+  font-size: 9.5pt;
 }
-.bp-resume-contacts a {
-  text-decoration: none;
+.contact-short {
+  display: none;
 }
 .bp-resume-contacts a + a::before {
   content: '•';
@@ -242,7 +251,7 @@ button:focus-visible {
   border-bottom: 1px solid #dfe3ef;
   color: #2f3ad1;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 9pt;
+  font-size: 9.5pt;
   font-weight: 600;
   letter-spacing: 0.14em;
   line-height: 1.15;
@@ -273,7 +282,7 @@ button:focus-visible {
   padding-left: 3px;
 }
 .bp-sheet li + li {
-  margin-top: 2.5px;
+  margin-top: 3px;
 }
 .bp-resume-row {
   display: flex;
@@ -283,7 +292,7 @@ button:focus-visible {
 }
 .bp-resume-date {
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 9pt;
+  font-size: 9.5pt;
   color: #50586b;
   white-space: nowrap;
 }
@@ -363,8 +372,14 @@ button:focus-visible {
     text-align: left;
   }
   .bp-resume-contacts {
-    grid-template-columns: 1fr;
     justify-content: start;
+    column-gap: 16px;
+  }
+  .contact-full {
+    display: none;
+  }
+  .contact-short {
+    display: inline;
   }
 
   .bp-resume-row {
@@ -388,7 +403,7 @@ button:focus-visible {
 @media print {
   @page {
     size: 230mm 297mm;
-    margin: 11mm 12mm;
+    margin: 9mm 10mm;
   }
   body,
   body:has(.bp-resume-page) {
@@ -509,7 +524,7 @@ a:not(.action, .brand, .nav-contact):hover,
 
 .nav-contact {
   padding: 9px 20px;
-  border: 1px solid #c3c9e6;
+  border: 1px solid #929bc5;
   border-radius: 8px;
 }
 .hero {
@@ -577,7 +592,7 @@ a:not(.action, .brand, .nav-contact):hover,
   border-radius: 8px;
   min-height: 48px;
   padding: 0 21px;
-  border: 1px solid #c3c9e6;
+  border: 1px solid #929bc5;
   background: white;
   color: var(--ink);
   transition:
@@ -598,7 +613,7 @@ a:not(.action, .brand, .nav-contact):hover,
   color: white;
 }
 .primary span {
-  font-size: 21px;
+  font-size: 1.2em;
 }
 .section {
   padding-block: 60px;
@@ -637,6 +652,9 @@ a:not(.action, .brand, .nav-contact):hover,
   padding: 8px 14px;
   min-height: 44px;
   min-width: 44px;
+}
+.filters button:focus-visible {
+  outline-offset: 2px;
 }
 .filters button:hover {
   background: #eef0fb;
@@ -691,10 +709,10 @@ a:not(.action, .brand, .nav-contact):hover,
   margin-top: auto;
 }
 .tags span {
-  font: 12px var(--mono);
+  font: 13px var(--mono);
   border-radius: 5px;
   background: #f1f4fb;
-  padding: 5px 9px;
+  padding: 5px 7px;
   color: var(--text);
 }
 .project-actions,
@@ -771,6 +789,15 @@ a:not(.action, .brand, .nav-contact):hover,
 .bp-case h4 {
   text-wrap: balance;
 }
+.bp-prose h4 {
+  font:
+    600 19px/1.35 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
 .case-intro p {
   margin: 0;
   text-wrap: pretty;
@@ -824,21 +851,46 @@ a:not(.action, .brand, .nav-contact):hover,
   border-top: 1px solid var(--rule);
 }
 @media (min-width: 1230px) {
-  .project-grid:has(> article:nth-of-type(3):last-of-type) {
+  .project-grid.three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 721px) and (max-width: 1229px) {
-  .project-grid > article:last-of-type:nth-of-type(odd) {
-    grid-column: 1/-1;
+  .project-grid.three {
+    grid-template-columns: 1fr;
   }
-  .project-grid > article:last-of-type:nth-of-type(odd) .project-actions {
-    justify-content: flex-start;
-    column-gap: 28px;
+  .three .project {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 26px;
+    padding-block: 22px;
+  }
+  .three .project p {
+    max-width: 65ch;
+    margin: 10px 0 16px;
+  }
+  .three .project-actions {
+    grid-column: 2;
+    grid-row: 1/4;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    border-top: none;
+    border-left: 1px solid var(--rule);
+    padding: 0 0 0 26px;
+    margin: 0;
+    min-width: 173px;
+  }
+}
+@media (min-width: 901px) {
+  .case-facts dl div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 }
 @media (max-width: 900px) {
   .bp-case {
+    grid-template-rows: none;
     grid-template-columns: 1fr;
   }
   .case-facts {
@@ -856,9 +908,6 @@ a:not(.action, .brand, .nav-contact):hover,
   .case-facts dt {
     font-size: 13px;
   }
-  .bp-case {
-    grid-template-rows: none;
-  }
   .case-actions {
     padding-top: 8px;
   }
@@ -866,7 +915,7 @@ a:not(.action, .brand, .nav-contact):hover,
 .job,
 .contact-inner {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(228px, 1fr) 2fr;
   gap: 30px;
 }
 .job {
@@ -1025,13 +1074,13 @@ a:not(.action, .brand, .nav-contact):hover,
     padding: 0;
   }
   .hero .wrap {
-    padding: 30px 0 calc(55vw + 32px);
+    padding: 26px 0 calc(46vw + 28px);
   }
   .hero::before {
     inset: auto 0 0;
     width: 100%;
-    height: 62vw;
-    background-size: 148% auto;
+    height: 53vw;
+    background-size: 128% auto;
     background-position: right bottom;
     mask-image: linear-gradient(transparent, #000 20%);
   }
@@ -1123,6 +1172,7 @@ a:not(.action, .brand, .nav-contact):hover,
   }
   .tags span {
     padding-inline: 5px;
+    font-size: 12px;
   }
 }
 @media (max-width: 360px) {

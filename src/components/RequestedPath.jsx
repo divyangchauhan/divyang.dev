@@ -31,7 +31,9 @@ function useRequestedPath() {
 }
 
 export default function RequestedPath() {
-  return <span>{useRequestedPath()}</span>
+  const path = useRequestedPath()
+  // Only long paths get a scroll container and a keyboard stop.
+  return <span tabIndex={path.length > 120 ? 0 : undefined}>{path}</span>
 }
 
 export function ReportLink() {

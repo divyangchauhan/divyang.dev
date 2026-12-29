@@ -40,7 +40,7 @@ for (const viewport of viewports) {
     await projectCard(page, 'Cooperative Ledger')
       .getByRole('button', { name: 'Read case study for Cooperative Ledger' })
       .click()
-    await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toBeVisible()
+    await expect(page.getByText('Designing for zero hosting')).toBeVisible()
 
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -107,7 +107,7 @@ test('case studies expand one at a time', async ({ page }) => {
   const assureToggle = assure.locator('button[aria-expanded]')
 
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
+  await expect(page.getByText('Designing for zero hosting')).toHaveCount(0)
 
   await ledgerToggle.click()
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
@@ -124,11 +124,11 @@ test('case studies expand one at a time', async ({ page }) => {
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('NATIVE STACK & REAL-WORLD BUGS')).toBeVisible()
+  await expect(page.getByText('Native stack & real-world bugs')).toBeVisible()
 
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('NATIVE STACK & REAL-WORLD BUGS')).toHaveCount(0)
+  await expect(page.getByText('Native stack & real-world bugs')).toHaveCount(0)
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -712,4 +712,18 @@ test('Tab follows the card row before entering an expanded study', async ({
   ).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(toggle).toBeFocused()
+})
+
+test('a long 404 path can be read with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/missing/' + 'a'.repeat(400))
+  const path = page.locator('.bp-404-req span').first()
+  await expect(path).toHaveAttribute('tabindex', '0')
+  await page.getByRole('link', { name: 'contact', exact: true }).focus()
+  await page.keyboard.press('Tab')
+  await expect(path).toBeFocused()
+  await page.keyboard.press('End')
+  await expect
+    .poll(() => path.evaluate((node) => node.scrollTop))
+    .toBeGreaterThan(0)
 })

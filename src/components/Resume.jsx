@@ -6,10 +6,12 @@ const contactLinks = [
   { label: 'divyang.dev', href: 'https://divyang.dev' },
   {
     label: 'github.com/divyangchauhan',
+    short: 'GitHub',
     href: 'https://github.com/divyangchauhan',
   },
   {
     label: 'linkedin.com/in/divyangchauhan',
+    short: 'LinkedIn',
     href: 'https://linkedin.com/in/divyangchauhan',
   },
 ]
@@ -60,11 +62,11 @@ const experience = [
     role: 'Principal Software Engineer',
     dates: 'Sep 2026 – Present',
     bullets: [
-      'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo; unified Terraform, Ansible, and Helm into a shared infra repo and decoupled Assure CI/CD deploys from Terraform',
-      'Re-architected scan execution to offload Nuclei workloads from AWS to Contabo worker fleets via signed RabbitMQ jobs, adding live CPU/memory admission control across 5 hosts and decoupling TSM pipelines',
-      'Eliminated ~20/month production Airflow PostgreSQL crashes by isolating databases on dedicated 16 GiB EKS Karpenter nodes, raising memory limits, and fixing session pooling and health checks',
-      'Led reliability overhaul across 3 scan engines to eliminate silent failures and Nuclei OOMs across 18 workers',
-      'Built reusable, zero-drift AWS Terraform foundations for Diablo and Ifrit; standardized engineering across 90+ repos via Pants monorepos, an ORM/ODM audit, and shared agent tooling',
+      'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo. Combined Terraform, Ansible and Helm in one repository and separated Assure deployments from Terraform.',
+      'Moved Nuclei scans from AWS to Contabo. Workers check CPU and memory across 5 hosts before accepting signed RabbitMQ jobs. Decoupled the TSM pipelines.',
+      'Stopped about 20 Airflow database crashes a month. Moved PostgreSQL to dedicated 16 GiB EKS Karpenter nodes, raised memory limits and fixed connection pooling and health checks.',
+      'Fixed silent failures and out-of-memory errors across 3 scan engines and 18 workers.',
+      'Built reusable AWS Terraform modules for Diablo and Ifrit. Standardized tools across 90+ repositories with Pants, an ORM/ODM audit and shared agent tooling.',
     ],
   },
   {
@@ -72,10 +74,10 @@ const experience = [
     role: 'Senior Backend Engineer',
     dates: 'Feb 2024 – Sep 2026',
     bullets: [
-      'Led splitting of monolithic NestJS backend into horizontally scalable API and single instance automation services: established the monorepo and migrated 57K+ production events across databases with ~1 minute of downtime',
-      'Built the NestJS backend for Atlas from scratch, designing runtime-configurable event ingestion across 3 production EVM chains, using Node.js EventEmitter for asynchronous downstream processing by 23+ consumers',
-      'Caught an unbounded RPC hot-path dependency during code review and rebuilt the path around synchronized database reads, removing the DoS risk before production',
-      'Automated dispute progression and juror staking across networks; used transaction simulation and batched calls to improve execution reliability and reduce cost by ~22%',
+      'Split the NestJS backend into a scalable API and a single automation service. Set up the monorepo and moved over 57,000 events between databases with about a minute of downtime.',
+      'Built the Atlas backend in NestJS. It reads events across 3 EVM chains and delivers them to 23+ consumers through Node.js EventEmitter. New contracts need no release.',
+      'Removed a denial-of-service risk by replacing unbounded RPC calls with synchronized database reads.',
+      'Cut dispute and staking costs by about 22% with transaction simulation and batched calls.',
     ],
   },
   {
@@ -83,11 +85,11 @@ const experience = [
     role: 'Software Engineer Team Lead',
     dates: 'Jan 2023 – Feb 2024',
     bullets: [
-      'Led a cross-functional team of 9 building Assure v2, a multi-tenant vulnerability-triage and threat-surface management platform sold directly to multinational banks and white-labeled by cybersecurity resellers',
-      'Built an AI-assisted APT attribution workflow using the OpenAI API to map threat-surface to threat actors',
-      'Replatformed Assure from OutSystems, eliminating ~$200K/year in platform costs while enabling 3-level tenancy, data isolation modes, and white-labeling; authored ~70% of the backend and shipped in six months',
-      'Architected the authorization model for Assure v2 using CASL.js: 5-role hierarchical RBAC plus ABAC (Attribute-Based Access Control), tenant isolation, and per-user project access',
-      "Wrote Terraform for Assure v2's core AWS infrastructure, reducing deployment time from ~2 hours to 10–15 minutes; introduced Cypress E2E tests, reducing full regression from hours to under 30 minutes",
+      'Led a team of 9 building Assure v2 for multinational banks and cybersecurity resellers.',
+      'Built an APT attribution workflow with the OpenAI API to match threats to specific groups.',
+      'Replaced OutSystems, removing about $200,000 in annual fees. Wrote about 70% of the backend and shipped in six months with three tenancy levels, data isolation and reseller branding.',
+      'Used CASL.js for five-role RBAC, attribute checks and per-user project access.',
+      'With Terraform, AWS deployments took 10 to 15 minutes instead of 2 hours. Brought regression testing down from hours to under 30 minutes with Cypress.',
     ],
   },
   {
@@ -95,9 +97,9 @@ const experience = [
     role: 'Software Engineer',
     dates: 'Mar 2021 – Jan 2023',
     bullets: [
-      'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients; rapid adoption exceeded platform limits, driving decision to rebuild on scalable architecture',
-      "Developed Tigress's Django REST Framework backend from scratch; designed a MySQL schema supporting 10M+ records and created a serializer abstraction that reduced new endpoint development time by 60%",
-      "Eliminated distributed-task bottleneck in Tigress's scanning engine by architecting cross-instance Celery dispatch, reducing scan time by 75%",
+      'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients. Rebuilt the platform when usage outgrew its limits.',
+      'Built the Tigress backend with Django REST Framework. Designed the MySQL schema for over 10 million records and cut development time for new endpoints by 60% with reusable serializers.',
+      'Cut scan time by 75% by distributing Celery tasks across Tigress servers.',
     ],
   },
 ]
@@ -125,9 +127,16 @@ export default function Resume() {
         <header className="bp-resume-header">
           <h1>Divyang Chauhan</h1>
           <div className="bp-resume-contacts">
-            {contactLinks.map(({ label, href }) => (
+            {contactLinks.map(({ label, short, href }) => (
               <a key={label} href={href}>
-                {label}
+                {short ? (
+                  <>
+                    <span className="contact-full">{label}</span>
+                    <span className="contact-short">{short}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </a>
             ))}
           </div>
@@ -137,10 +146,9 @@ export default function Resume() {
         <p>
           Principal Software Engineer at NST Cyber with 5+ years of experience
           building and owning production backend systems, multi-tenant SaaS,
-          cloud infrastructure, and platform migrations, with hands-on Applied
-          AI experience across tool-using agent systems and evaluation
-          harnesses. Led a 9-person team shipping security software for
-          multinational banks. OSCP certified.
+          cloud infrastructure, and platform migrations, plus hands-on work with
+          AI agents and evaluation tools. Led a team of 9 building security
+          software for multinational banks. OSCP certified.
         </p>
 
         <SectionLabel>PROFESSIONAL EXPERIENCE</SectionLabel>

@@ -13,9 +13,9 @@ export const projects = [
       label: 'NST Platform',
     },
     summary:
-      'At NST Cyber, I went from founding backend engineer to leading a team of 9. We rebuilt Assure because OutSystems could not give each bank its own data storage and each reseller its own branding.',
+      'Each bank needed its own data storage. Each reseller wanted its own branding. I led a team of 9 at NST Cyber to rebuild Assure around both requirements.',
     caseStudy: {
-      heading: 'MULTI-TENANCY & DATA RESIDENCY',
+      heading: 'How we separated bank data',
       body: (
         <>
           <p>
@@ -40,8 +40,7 @@ export const projects = [
       stack:
         'TypeScript, NestJS, AWS Lambda, MongoDB, CASL.js, Kafka, Cognito, Angular, Terraform, Cypress',
       metrics: [
-        ['Role', 'Founding engineer to team lead'],
-        ['Backend authored', '~70%'],
+        ['My role', 'Founding engineer to team lead'],
         ['OutSystems cost removed', 'About $200,000 a year'],
         ['Deployments', 'About 2 hours to 10–15 minutes'],
       ],
@@ -58,7 +57,7 @@ export const projects = [
     summary:
       'I liked how Wispr Flow cleaned up my dictation. I wanted that without a subscription, so I built an open source version that runs locally. I use it every day.',
     caseStudy: {
-      heading: 'NATIVE STACK & REAL-WORLD BUGS',
+      heading: 'Native stack & real-world bugs',
       body: (
         <>
           <p>
@@ -144,7 +143,7 @@ export const projects = [
     summary:
       'My uncle, a retired bank manager, asked me for help making reports from old spreadsheets. He now uses this ledger to run the books without a hosting bill.',
     caseStudy: {
-      heading: 'DESIGNING FOR ZERO HOSTING',
+      heading: 'Designing for zero hosting',
       body: (
         <>
           <p>
@@ -187,23 +186,20 @@ export const projects = [
       label: 'GitHub',
     },
     summary:
-      "If I show a second reviewer the first reviewer's entire argument, how independent is that second opinion? I wanted to measure what the verifier could confirm on its own.",
+      'I wanted to know if a second agent could confirm a bug without seeing how the first agent found it.',
     caseStudy: {
-      heading: 'What the second agent gets to see',
+      heading: 'An independent check',
       body: (
         <>
           <p>
-            I start a new conversation for each claim. The verifier gets the
-            contract, the location and a description of what might be wrong. It
-            never sees the first agent&apos;s reasoning or severity rating. The
-            code that builds the message list keeps those fields out.
+            Each claim starts a new conversation. The verifier gets the
+            contract, the location and a description of the suspected bug. I
+            leave out the first agent&apos;s reasoning and severity rating.
           </p>
           <p>
-            I paired each test contract with a patched copy. That gives me two
-            questions to ask when I change a model. How many known bugs did it
-            catch? How often did it flag the fixed version? I keep those results
-            separate so a higher score on the first question can&apos;t hide a
-            regression on the second.
+            I test each model on the original contracts and on patched copies. I
+            count missed bugs and false alarms separately. A model that flags
+            every contract would catch every bug and still fail the second test.
           </p>
         </>
       ),
@@ -296,7 +292,7 @@ export const projects = [
     name: 'Tarpan',
     tags: ['ai'],
     description:
-      'Tarpan uses Claude to read a death certificate, then fills in letters for families to send to banks, insurers and public agencies.',
+      'Turns a death certificate into letters for banks, insurers and public agencies. Families review each letter before sending it.',
     tech: ['NestJS', 'Python', 'AWS Lambda', 'SQS'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Tarpan',
@@ -309,16 +305,14 @@ export const projects = [
       body: (
         <>
           <p>
-            The browser uploads the certificate to S3. The API queues a job for
-            a Python worker that asks Claude to extract the details. The worker
-            checks that the name, date and place of death are present and
-            returns the fields for the family to review.
+            The browser uploads the certificate to S3. A Python worker takes the
+            job off the first queue and asks Claude for the details. It checks
+            for a name, date and place of death before the family reviews them.
           </p>
           <p>
-            Once the family chooses the institutions, a second queue handles the
-            letters. Both jobs need the same image and PDF libraries, so I
-            packaged them in one Lambda image. The family downloads the PDFs and
-            decides when to send them.
+            The second queue handles the letters. Both jobs use the same PDF and
+            image libraries, so I packaged them in one Lambda image. The family
+            chooses the recipients and downloads the letters to send.
           </p>
         </>
       ),
@@ -342,7 +336,7 @@ export const projects = [
     summary:
       'We had spare workers, but a single scan could still keep one server busy while the others sat idle.',
     caseStudy: {
-      heading: 'Why one worker got the whole scan',
+      heading: 'Sharing a scan across servers',
       body: (
         <>
           <p>
@@ -360,9 +354,9 @@ export const projects = [
       asideHeading: 'My part of Tigress',
       stack: 'Python, Django REST Framework, Celery, MySQL',
       metrics: [
-        ['Responsibilities', 'Backend API, database design and deployment'],
-        ['Database size', 'Over 10 million records'],
         ['Scan time', 'Down 75%'],
+        ['Database size', 'Over 10 million records'],
+        ['Responsibilities', 'Backend API, database design and deployment'],
       ],
     },
   },

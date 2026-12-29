@@ -137,12 +137,13 @@ export default function Projects() {
   useLayoutEffect(() => {
     if (!open) return
     const button = toggle.current
-    const { top, bottom } = button.getBoundingClientRect()
-    if (
-      top < document.querySelector('.bp-nav').offsetHeight ||
-      bottom > innerHeight / 2
-    ) {
-      button.scrollIntoView({ block: 'start', behavior: 'instant' })
+    const card = button.closest('article')
+    const { top, bottom } = card.getBoundingClientRect()
+    const navHeight = document.querySelector('.bp-nav').offsetHeight
+    if (top < navHeight || bottom > innerHeight - 220) {
+      // Keep the card for context unless it would push the story off screen.
+      const target = bottom - top + 320 <= innerHeight ? card : button
+      target.scrollIntoView({ block: 'start', behavior: 'instant' })
     }
   }, [open])
 
@@ -196,7 +197,7 @@ export default function Projects() {
       </div>
       <div
         ref={grid}
-        className="project-grid"
+        className={visible.length === 3 ? 'project-grid three' : 'project-grid'}
         onKeyDownCapture={(event) => {
           if (open && event.key === 'Escape') close()
         }}
