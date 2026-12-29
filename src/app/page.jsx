@@ -62,12 +62,12 @@ export default function Home() {
       <HashScroll />
       <Nav />
       <Hero />
-      <main>
+      <main id="main">
         <Projects />
         <Experience />
         <Skills />
-        <Contact />
       </main>
+      <Contact />
     </div>
   )
 }

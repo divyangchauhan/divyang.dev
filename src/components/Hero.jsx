@@ -4,16 +4,9 @@ export default function Hero() {
       <div className="wrap">
         <h1>Divyang Chauhan</h1>
         <div className="role">Principal Software Engineer</div>
-        <p>
-          I build software, from backend systems and cloud infrastructure to
-          everyday desktop tools.
-        </p>
+        <p>I build backend systems, cloud infrastructure and desktop tools.</p>
         <div className="actions">
-          <a
-            className="action primary"
-            href="#work"
-            aria-label="View the work →"
-          >
+          <a className="action primary" href="#work">
             View the work <span aria-hidden="true">↓</span>
           </a>
           <a className="action" href="mailto:divyang@divyang.dev">

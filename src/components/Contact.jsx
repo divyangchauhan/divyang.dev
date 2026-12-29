@@ -30,11 +30,11 @@ export default function Contact() {
           </div>
           <div className="social">
             <a href="/resume">
-              Résumé <span>↗</span>
+              Résumé <span aria-hidden="true">→</span>
             </a>
             {links.map((link) => (
               <a key={link.label} href={link.href}>
-                {link.label} <span>↗</span>
+                {link.label} <span aria-hidden="true">↗</span>
               </a>
             ))}
           </div>

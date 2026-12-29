@@ -10,7 +10,7 @@ export const projects = [
     tech: ['TypeScript', 'NestJS', 'AWS', 'Terraform'],
     productLink: {
       href: 'https://www.nstcyber.ai/nst-platform',
-      label: 'View NST Platform',
+      label: 'NST Platform',
     },
     summary:
       'During my 2021–2024 run at NST Cyber, I went from founding backend engineer to leading a team of 9. We were running on OutSystems (~$200K/year), which was expensive, but the real trigger was technical: OutSystems couldn’t support the multi-tenancy and white-labeling we needed for multinational banks and cybersecurity resellers.',

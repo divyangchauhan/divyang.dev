@@ -4,6 +4,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 100px;
 }
 
 body {
@@ -55,85 +56,133 @@ button:focus-visible {
   }
 }
 
-/* ---------------------------------------------------------------- layout */
-
-.bp-pad {
-  padding-left: 40px;
-  padding-right: 40px;
+/* Error recovery */
+.missing-page {
+  min-height: 100svh;
+  background: #f8faff;
+  color: var(--ink);
+  position: relative;
+  isolation: isolate;
 }
-
-/* Three columns sharing one bordered panel, divided rather than separated —
- * so the dividers are drawn between cells instead of around them. */
-.bp-grid-3-flush {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.missing-page::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: min(74vh, 58vw);
+  z-index: -1;
+  background: url(/assets/range.png) right bottom / auto 100% no-repeat;
+  image-rendering: pixelated;
+  mask-image:
+    linear-gradient(90deg, transparent 34%, #000 73%),
+    linear-gradient(transparent, #000 22%);
+  mask-composite: intersect;
 }
-.bp-grid-3-flush > * + * {
-  border-left: 1px solid #edeff6;
+.missing-content {
+  padding-block: clamp(60px, 13vh, 170px);
+  max-width: min(51%, 490px);
 }
-
-/* The 404 plate: oversized numeral beside the message. */
-.bp-404-head {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 44px;
-  align-items: start;
+.error-code {
+  font: 600 24px var(--mono);
+  color: var(--accent);
 }
-
-.bp-404-card {
-  padding: 52px 48px 44px;
+.missing-content h1 {
+  font-size: clamp(38px, 4.5vw, 64px);
+  letter-spacing: -0.05em;
+  margin: 8px 0 12px;
 }
-
-/* The failed request, as one terminal row: an over-long path is clipped rather
- * than allowed to push the "→ 404" verdict out of the box. Not inline, because
- * an inline value would outrank the narrow-screen override below. */
+.missing-content p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0;
+}
 .bp-404-req {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font: 14px/1.55 var(--mono);
+  color: var(--text);
+  padding: 12px 15px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: white;
+  margin: 24px 0;
+}
+.bp-404-req span:first-child {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--ink);
 }
-
-@keyframes bp-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+.bp-404-req span:last-child {
+  white-space: nowrap;
+  color: #a12d42;
 }
-
-/* A label/value row in a "by the numbers" table. */
-.bp-metric {
+.missing-content nav {
   display: flex;
+  gap: clamp(15px, 3vw, 32px);
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.missing-content nav a {
+  font-weight: 600;
+  padding: 12px 0;
+}
+@media (max-width: 900px) {
+  .missing-content {
+    padding: 46px 0 calc(50vw + 32px);
+    max-width: 520px;
+  }
+  .missing-page::before {
+    inset: auto 0 0;
+    height: 55vw;
+    background-size: 136% auto;
+    mask-image: linear-gradient(transparent, #000 25%);
+  }
+}
+@media (max-width: 420px) {
+  .missing-content .action {
+    width: 100%;
+  }
+  .missing-content nav {
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .bp-404-req {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .bp-404-req span:first-child {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+}
+
+/* Résumé */
+.bp-resume-page {
+  color: var(--ink);
+  padding: 20px 20px 56px;
+}
+.resume-actions {
+  width: min(100%, 230mm);
+  margin: 0 auto 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding: 9px 0;
-  border-bottom: 1px solid #edeff6;
 }
-.bp-metric:last-child {
-  border-bottom: 0;
+.resume-actions a:first-child {
+  padding-block: 12px;
+  font-weight: 600;
 }
-
-/* Case-study prose column. */
-.bp-prose p {
+.resume-actions .action {
+  min-height: 44px;
   font-size: 15px;
-  line-height: 1.65;
-  color: #3a3f4d;
-  margin: 0 0 14px;
-}
-.bp-prose p:last-child {
-  margin-bottom: 0;
-}
-
-/* A repo URL or an email address is a single unbreakable token, and a grid
- * track sized `1fr` floors at its content's min-content width — so at 320px
- * those tokens set the page's minimum width and scroll it sideways. `anywhere`
- * rather than `break-word`: only `anywhere` lowers the intrinsic minimum. */
-.bp-case a {
-  overflow-wrap: anywhere;
+  padding-inline: 18px;
 }
 .bp-sheet {
   width: 230mm;
@@ -238,49 +287,91 @@ button:focus-visible {
 .bp-resume-date {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 8pt;
-  color: #8b90a0;
+  color: #50586b;
   white-space: nowrap;
 }
 
-@media (max-width: 640px) {
-  .bp-pad {
-    padding-left: 20px;
-    padding-right: 20px;
+@media screen and (max-width: 920px) {
+  .bp-resume-page {
+    padding: 10px 0 0;
+  }
+  .resume-actions {
+    width: 90%;
+    margin-bottom: 10px;
   }
   .bp-sheet {
-    padding: 28px 22px;
+    padding: 32px 5%;
     min-height: 0;
+    font-size: 16px;
+    line-height: 1.55;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .bp-resume-header {
+    padding-bottom: 18px;
+  }
+  .bp-resume-contacts {
+    font-size: 13px;
+    gap: 0 22px;
+    margin-top: 12px;
+  }
+  .bp-resume-contacts a {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
   }
   .bp-resume-contacts a + a::before {
     display: none;
+  }
+  .bp-resume-section {
+    margin: 28px 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    padding-bottom: 7px;
   }
   .bp-resume-row {
     flex-wrap: wrap;
     gap: 2px 12px;
   }
-  .bp-404-card {
-    padding: 34px 22px 30px;
+  .bp-resume-date {
+    font-size: 13px;
   }
-  /* Below this the numeral and the message cannot share a line without
-   * squeezing the message to a few words per row. */
-  .bp-404-head {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .bp-sheet h3 {
+    font-size: 19px;
   }
-  /* Too narrow to clip the path and still leave the verdict visible, and the
-   * verdict is the point of the line — so wrap rather than truncate. */
-  .bp-404-req {
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .bp-sheet ul {
+    padding-left: 18px;
+    margin-top: 12px;
   }
-  /* These cells hold a line or two each, so they stay in three columns much
-   * further down than the denser grids above; their dividers turn with them. */
-  .bp-grid-3-flush {
-    grid-template-columns: 1fr;
+  .bp-sheet li::marker,
+  .job li::marker {
+    color: var(--accent);
   }
-  .bp-grid-3-flush > * + * {
-    border-left: 0;
-    border-top: 1px solid #edeff6;
+  .bp-sheet li + li,
+  .bp-resume-skills p + p {
+    margin-top: 10px;
+  }
+  .bp-resume-entry + .bp-resume-entry {
+    margin-top: 25px;
+  }
+}
+@media screen and (max-width: 560px) {
+  .bp-resume-header {
+    text-align: left;
+  }
+  .bp-resume-contacts {
+    display: grid;
+    justify-content: start;
+  }
+  .bp-resume-contacts a {
+    min-height: 36px;
+  }
+  .bp-resume-row {
+    flex-direction: column;
+  }
+  .resume-actions a:first-child {
+    font-size: 14px;
   }
 }
 
@@ -334,7 +425,7 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.96);
+  background: white;
   border-bottom: 1px solid var(--rule);
 }
 .nav-inner,
@@ -379,9 +470,35 @@ button:focus-visible {
   font-size: 15px;
   text-transform: capitalize;
 }
-.bp-navlinks span {
-  color: var(--text);
+.bp-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
+.bp-nav .skip {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  padding: 0 16px;
+  background: white;
+  transform: translateY(-150%);
+}
+.bp-nav .skip:focus {
+  transform: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+a:not(.action, .brand, .nav-contact):hover,
+.project button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .nav-contact {
   padding: 9px 20px;
   border: 1px solid #c3c9e6;
@@ -415,12 +532,11 @@ button:focus-visible {
 }
 .hero h1 {
   font-size: clamp(48px, 5.48vw, 80px);
-  letter-spacing: -0.063em;
+  letter-spacing: -0.055em;
   line-height: 1.08;
   margin: 20px 0 13px -0.045em;
 }
-.hero .role,
-h4 {
+.hero .role {
   color: var(--accent);
 }
 .role {
@@ -441,6 +557,7 @@ h4 {
 }
 .actions {
   gap: 14px;
+  flex-wrap: wrap;
 }
 .action {
   display: inline-flex;
@@ -506,6 +623,8 @@ h4 {
   border-radius: 22px;
   color: var(--text);
   padding: 8px 14px;
+  min-height: 44px;
+  min-width: 44px;
 }
 .filters button:hover {
   background: #eef0fb;
@@ -515,50 +634,56 @@ h4 {
   background: var(--accent);
   color: white;
 }
+
 .project-grid,
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
-  align-items: start;
+}
+/* Place a study after its row of cards, keeping it next to its trigger in reading order. */
+.project-grid {
+  grid-auto-flow: dense;
 }
 .project {
+  display: contents;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px 12px;
   border: 1px solid var(--rule);
   border-radius: 14px;
-  padding: 29px 30px;
   background: #fff;
   box-shadow: 0 3px 7px #18204006;
   transition: border-color 0.2s;
 }
-.project:hover,
-.project:focus-within {
-  border-color: #acb5ef;
+.project-card:hover,
+.project-card:focus-within {
+  border-color: #9da9ed;
+}
+.project-card:has([aria-expanded='true']) {
+  border-color: var(--accent);
+  background: #f8faff;
 }
 .project-head {
-  gap: 15px;
+  gap: 14px;
+}
+.project-head svg {
+  flex-shrink: 0;
 }
 .section h3 {
   font-size: 26px;
   letter-spacing: -0.035em;
   margin: 0;
+  line-height: 1.2;
 }
-.project button {
-  margin-left: auto;
-  font-size: 22px;
-  color: var(--accent);
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
+.project-card p {
+  margin: 15px 0 20px;
+  text-wrap: pretty;
 }
-.project button span,
-.project button[aria-expanded='true'],
-.store {
-  font-size: 14px;
-}
-.project p {
-  margin: 18px 0 21px;
-  font-size: 16px;
+.tags {
+  margin-top: auto;
 }
 .tags span {
   font: 12px var(--mono);
@@ -567,28 +692,137 @@ h4 {
   padding: 5px 9px;
   color: var(--text);
 }
-.store,
-.bp-case a {
-  display: inline-block;
-  margin-top: 18px;
+.project-actions,
+.more {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 18px;
 }
-.bp-case {
+.project-actions {
+  justify-content: space-between;
+  margin-top: 19px;
+  padding-top: 6px;
   border-top: 1px solid var(--rule);
-  margin-top: 24px;
 }
-.bp-metric,
-.bp-case a,
-.job small {
-  font: 13px var(--mono);
+.project button,
+.project a,
+.more a,
+.section-head a,
+.footer-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px;
 }
-.section h4 {
-  font: 600 14px var(--mono);
-  letter-spacing: 0.07em;
-  margin: 28px 0 10px;
+.project button {
+  padding: 0;
+  color: var(--accent);
+}
+.project button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.project-actions a {
+  color: var(--text);
+}
+.project-actions a:hover {
+  color: var(--accent);
 }
 .more {
+  margin-top: 20px;
+  gap: 0 24px;
+}
+.more strong {
+  color: var(--text);
+}
+.more a {
+  font-weight: 400;
+}
+.bp-case {
+  grid-column: 1/-1;
+  padding: clamp(24px, 3vw, 42px);
+  border: 1px solid #c3c9e6;
+  border-radius: 14px;
+  background: #f8faff;
+  display: grid;
+  gap: 22px 5%;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+}
+.bp-case h4 {
+  font-size: 26px;
+  margin: 0 0 12px;
+  letter-spacing: -0.035em;
+}
+.bp-case h5,
+.skills-grid h3 {
+  font: 600 14px/1.5 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+.bp-prose h5 {
+  margin-top: 26px;
+}
+.bp-prose p {
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+}
+.bp-prose p:last-child {
+  margin-bottom: 0;
+}
+.case-facts {
+  align-self: start;
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(20px, 2.5vw, 36px);
+}
+.case-facts dl {
+  margin: 0;
+}
+.case-facts dl div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.case-facts dt {
+  color: var(--text);
   font-size: 14px;
-  margin: 26px 0 0;
+}
+.case-facts dd {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 3px 0 0;
+}
+.case-facts p {
+  font: 13px/1.7 var(--mono);
+  margin: 18px 0 4px;
+}
+.case-close {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+@media (min-width: 1230px) {
+  .project-grid:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1229px) {
+  .project-grid > :last-child:nth-child(odd) .project-card {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 900px) {
+  .bp-case {
+    grid-template-columns: 1fr;
+  }
+  .case-facts {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    padding: 22px 0 0;
+  }
 }
 .job,
 .contact-inner {
@@ -611,13 +845,34 @@ h4 {
 .job strong {
   font-size: 20px;
 }
-.job p,
-.skills-grid p {
-  margin: 8px 0;
+.job ul {
+  margin: 12px 0 16px;
+  padding-left: 19px;
+  color: var(--text);
+  line-height: 1.6;
 }
+.job li::marker {
+  color: var(--accent);
+}
+.job li + li {
+  margin-top: 9px;
+}
+.job li,
+.job small,
+.job strong,
+.skills-grid p {
+  text-wrap: pretty;
+}
+.job small {
+  line-height: 1.65;
+}
+.skills-grid p {
+  margin: 0;
+}
+
 .skills-grid {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0 48px;
+  gap: 32px 56px;
+  margin-top: 32px;
 }
 #contact {
   background: #f6f7fb;
@@ -659,11 +914,16 @@ h4 {
   .hero p {
     font-size: 17px;
   }
-  .project {
-    padding: 24px;
+  .project-card {
+    padding: 22px 20px 10px;
   }
-  .project button span {
-    display: none;
+  .project-actions {
+    gap: 0 10px;
+  }
+  .project-actions a,
+  .project-actions button {
+    font-size: 14px;
+    gap: 4px;
   }
   .bp-navlinks {
     gap: 20px;
@@ -680,9 +940,7 @@ h4 {
     background-position: 71% bottom;
     mask-image: linear-gradient(90deg, transparent 30%, #0001 45%, black 72%);
   }
-  .skills-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+
   .bp-navlinks {
     gap: 15px;
     font-size: 14px;
@@ -694,8 +952,8 @@ h4 {
 @media (max-width: 720px) {
   .nav-inner {
     flex-direction: column;
-    padding: 12px 0;
-    gap: 10px;
+    padding: 2px 0;
+    gap: 0;
   }
   .brand {
     font-size: 17px;
@@ -713,10 +971,9 @@ h4 {
   .nav-contact {
     border: none;
     padding: 0;
-    color: var(--accent) !important;
   }
   .hero .wrap {
-    padding: 44px 0 calc(52vw + 28px);
+    padding: 30px 0 calc(55vw + 32px);
   }
   .hero::before {
     inset: auto 0 0;
@@ -772,16 +1029,49 @@ h4 {
     padding: 7px 10px;
     background: #f6f7fb;
   }
-  .project {
-    padding: 21px;
+  .project-card {
+    padding: 20px 18px 8px;
+  }
+  .bp-case {
+    padding: 22px 18px 12px;
+    gap: 16px;
+  }
+  .more {
+    gap: 0 18px;
+  }
+  .more strong {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .skills-grid {
+    gap: 24px;
   }
   .project-head {
     gap: 10px;
   }
-  .section h3 {
+  .job h3,
+  .project-head h3 {
     font-size: 23px;
   }
   .footer-line {
-    font-size: 11px;
+    padding: 14px 0;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .project-actions a,
+  .project-actions button {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .project-actions {
+    gap: 0 6px;
+  }
+  .filters button {
+    padding-inline: 8px;
+  }
+  .footer-line a {
+    font-size: 13px;
   }
 }

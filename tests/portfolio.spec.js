@@ -38,7 +38,7 @@ for (const viewport of viewports) {
     // source of horizontal overflow on narrow screens.
     await page.getByRole('button', { name: 'Desktop', exact: true }).click()
     await projectCard(page, 'Cooperative Ledger')
-      .getByRole('button', { name: 'Read case study →' })
+      .getByRole('button', { name: 'Read case study for Cooperative Ledger' })
       .click()
     await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toBeVisible()
 
@@ -103,15 +103,17 @@ test('case studies expand one at a time', async ({ page }) => {
   await page.getByRole('button', { name: 'Desktop', exact: true }).click()
   const ledger = projectCard(page, 'Cooperative Ledger')
   const assure = projectCard(page, 'Shruti')
-  const ledgerToggle = ledger.getByRole('button')
-  const assureToggle = assure.getByRole('button')
+  const ledgerToggle = ledger.locator('button[aria-expanded]')
+  const assureToggle = assure.locator('button[aria-expanded]')
 
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
 
   await ledgerToggle.click()
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(ledgerToggle).toHaveText('Close ×')
+  await expect(ledgerToggle).toHaveAccessibleName(
+    'Close case study for Cooperative Ledger',
+  )
   await expect(ledger.getByText('STACK & FACTS')).toBeVisible()
   await expect(ledger.getByText('Hosting cost', { exact: true })).toBeVisible()
 
@@ -144,7 +146,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     }),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'View the work →' }).click()
+  await page.getByRole('link', { name: 'View the work' }).click()
   await expect(page).toHaveURL(/#work$/)
   await expect(page.locator('#work')).toBeInViewport()
 
@@ -152,7 +154,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await projectCard(page, 'Cooperative Ledger').getByRole('button').click()
   await expect(
     page.getByRole('link', {
-      name: /github\.com\/divyangchauhan\/cooperative-ledger/,
+      name: 'View on GitHub, Cooperative Ledger',
     }),
   ).toHaveAttribute(
     'href',
@@ -166,14 +168,14 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(
     projectCard(page, 'Cooperative Ledger').getByRole('link', {
-      name: 'Available on Microsoft Store →',
+      name: 'Microsoft Store',
     }),
   ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
   await page.getByRole('button', { name: 'Selected', exact: true }).click()
   await expect(
     projectCard(page, 'Assure').getByRole('link', {
-      name: /View NST Platform/,
+      name: /NST Platform/,
     }),
   ).toHaveAttribute('href', 'https://www.nstcyber.ai/nst-platform')
   const experience = page.locator('#experience')
@@ -578,14 +580,14 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   expect(robots.length).toBeGreaterThan(0)
   expect(robots.every((rule) => rule.startsWith('noindex'))).toBe(true)
   await expect(
-    page.getByRole('heading', { level: 1, name: /drawing set/ }),
+    page.getByRole('heading', { level: 1, name: 'Page not found' }),
   ).toBeVisible()
-  await expect(page.getByText('SHEET NOT FOUND')).toBeVisible()
+  await expect(page.getByText('404', { exact: true })).toBeVisible()
 
   // One document is prerendered for every unmatched URL, so the path can only
   // be filled in on the client — it starts as a placeholder.
   const request = page.locator('.bp-404-req')
-  await expect(request).toHaveText('GET /no-such-page → 404▌')
+  await expect(request).toHaveText('GET /no-such-page → 404')
 
   // Every nav fragment belongs to a section of the home page, so from here they
   // have to travel there first rather than point at nothing on this document.
@@ -624,4 +626,46 @@ test('the 404 keeps the failed request legible at 320px', async ({ page }) => {
     clientWidth: el.clientWidth,
   }))
   expect(clipped.scrollWidth).toBeLessThanOrEqual(clipped.clientWidth)
+})
+
+for (const width of [320, 768, 1280]) {
+  test(`switching studies keeps the new content in view at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await loadPortfolio(page)
+    const first = projectCard(page, 'Assure')
+    const last = projectCard(page, 'Tigress')
+    await first.locator('button[aria-expanded]').click()
+    const toggle = last.locator('button[aria-expanded]')
+    await toggle.click()
+    await expect(first.locator('.bp-case')).toHaveCount(0)
+    const study = last.locator('.bp-case')
+    await expect(study).toBeInViewport()
+    await expect(async () => {
+      const top = (await study.boundingBox()).y
+      expect(top).toBeGreaterThanOrEqual(
+        (await page.locator('.bp-nav').boundingBox()).height,
+      )
+      expect(top).toBeLessThan(540)
+    }).toPass({ timeout: 3000 })
+    await page.keyboard.press('Escape')
+    await expect(study).toHaveCount(0)
+    await expect(toggle).toBeFocused()
+    await expect(toggle).toBeInViewport()
+  })
+}
+
+test('a long missing URL keeps the 404 status visible on tablets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto('/missing/' + 'a'.repeat(60))
+  const request = page.locator('.bp-404-req')
+  await expect(request).toContainText('/missing/')
+  expect(
+    await request.evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true)
+  await expect(request.getByText('→ 404', { exact: true })).toBeInViewport()
 })

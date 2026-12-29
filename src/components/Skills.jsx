@@ -24,7 +24,7 @@ export default function Skills() {
       <div className="skills-grid">
         {groups.map((group) => (
           <div key={group.label}>
-            <h4>{group.label}</h4>
+            <h3>{group.label}</h3>
             <p>{group.body}</p>
           </div>
         ))}
