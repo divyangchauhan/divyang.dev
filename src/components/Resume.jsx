@@ -69,7 +69,7 @@ const experience = [
   },
   {
     company: 'Kleros, Remote',
-    role: 'Backend Engineer',
+    role: 'Senior Backend Engineer',
     dates: 'Feb 2024 – Sep 2026',
     bullets: [
       'Led splitting of monolithic NestJS backend into horizontally scalable API and single instance automation services: established the monorepo and migrated 57K+ production events across databases with ~1 minute of downtime',
