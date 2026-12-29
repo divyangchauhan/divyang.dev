@@ -5,8 +5,9 @@ const jobs = [
     role: 'Principal Software Engineer',
     stack: 'AWS · Kubernetes · Terraform · Ansible · Helm · RabbitMQ',
     highlights: [
-      'I manage infrastructure across 14 AWS accounts, Azure and Contabo. I fixed a PostgreSQL issue that crashed Airflow about 20 times a month and improved reliability across 3 scan engines and 18 workers.',
-      'I moved Nuclei scans to signed RabbitMQ jobs. Workers check CPU and memory across 5 hosts before accepting work. I also built reusable Terraform configurations for Diablo and Ifrit and standardized tooling across 90+ repositories.',
+      'I manage infrastructure across 14 AWS accounts, Azure and Contabo. I fixed a database issue that crashed Airflow about 20 times a month.',
+      'I improved reliability across 3 scan engines and 18 workers. Nuclei workers check CPU and memory across 5 hosts before accepting signed RabbitMQ jobs.',
+      'I built shared Terraform configurations for Diablo and Ifrit and standardized tooling across 90+ repositories.',
     ],
   },
   {
@@ -22,7 +23,7 @@ const jobs = [
   {
     company: 'NST Cyber',
     dates: 'MAR 2021 – FEB 2024 · REMOTE',
-    role: 'Software Engineer → Team Lead',
+    role: 'Software Engineer → Team\u00a0Lead',
     stack: 'TypeScript · NestJS · Python · AWS · Terraform',
     highlights: [
       'I joined as a software engineer and became team lead in January 2023. Our team of 9 rebuilt Assure, a vulnerability management platform for multinational banks.',
@@ -38,7 +39,9 @@ export default function Experience() {
         <h2 aria-label="Experience · 5+ years building production systems">
           Experience
         </h2>
-        <a href="/resume">View résumé →</a>
+        <a href="/resume">
+          View résumé <span aria-hidden="true">→</span>
+        </a>
       </div>
       {jobs.map((job) => (
         <article className="job" key={job.dates}>

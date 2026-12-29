@@ -32,5 +32,5 @@ function readPath() {
 export default function RequestedPath() {
   const path = useSyncExternalStore(subscribe, readPath, () => fallback)
 
-  return <span title={path}>{path}</span>
+  return <span>{path}</span>
 }

@@ -1,19 +1,54 @@
 const groups = [
   {
     label: 'AI SYSTEMS',
-    body: 'Agent orchestration · tool calling · structured outputs · context isolation · evaluation harnesses · regression testing',
+    items: [
+      'Agent orchestration',
+      'tool calling',
+      'structured outputs',
+      'context isolation',
+      'evaluation harnesses',
+      'regression testing',
+    ],
   },
   {
     label: 'LANGUAGES & DATABASES',
-    body: 'Python · TypeScript · JavaScript · SQL · PostgreSQL · MySQL · MongoDB · Redis',
+    items: [
+      'Python',
+      'TypeScript',
+      'JavaScript',
+      'SQL',
+      'PostgreSQL',
+      'MySQL',
+      'MongoDB',
+      'Redis',
+    ],
   },
   {
     label: 'FRAMEWORKS',
-    body: 'Node.js · NestJS · Django REST Framework · Pydantic · GraphQL · React · Next.js',
+    items: [
+      'Node.js',
+      'NestJS',
+      'Django REST Framework',
+      'Pydantic',
+      'GraphQL',
+      'React',
+      'Next.js',
+    ],
   },
   {
     label: 'INFRASTRUCTURE & MESSAGING',
-    body: 'AWS · Kubernetes · Helm · Docker · Terraform · Airflow · CI/CD · Celery · Kafka · RabbitMQ',
+    items: [
+      'AWS',
+      'Kubernetes',
+      'Helm',
+      'Docker',
+      'Terraform',
+      'Airflow',
+      'CI/CD',
+      'Celery',
+      'Kafka',
+      'RabbitMQ',
+    ],
   },
 ]
 
@@ -25,7 +60,11 @@ export default function Skills() {
         {groups.map((group) => (
           <div key={group.label}>
             <h3>{group.label}</h3>
-            <p>{group.body}</p>
+            <ul>
+              {group.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>

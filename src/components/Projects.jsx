@@ -14,6 +14,11 @@ const otherProjects = [
 
 function ProjectCard({ project, open, onToggle }) {
   const study = project.caseStudy
+  const repository =
+    study.link?.href ??
+    (project.productLink?.href.startsWith('https://github.com/')
+      ? project.productLink.href
+      : null)
   const toggle = useRef(null)
   const panelId = `study-${project.id}`
 
@@ -91,11 +96,9 @@ function ProjectCard({ project, open, onToggle }) {
           id={panelId}
           aria-label={`${project.name} case study`}
         >
-          <div className="bp-prose">
+          <div className="case-intro">
             <h4>{project.name}</h4>
             <p>{project.summary}</p>
-            <h5>{study.heading}</h5>
-            {study.body}
           </div>
           <div className="case-facts">
             <h5>{study.asideHeading}</h5>
@@ -108,18 +111,24 @@ function ProjectCard({ project, open, onToggle }) {
               ))}
             </dl>
             {study.stack && <p>{study.stack}</p>}
-            {study.link && (
+          </div>
+          <div className="bp-prose">
+            <h5>{study.heading}</h5>
+            {study.body}
+          </div>
+          <div className="case-actions">
+            <button className="case-close" type="button" onClick={close}>
+              Close case study <span aria-hidden="true">↑</span>
+            </button>
+            {repository && (
               <a
-                href={study.link.href}
+                href={repository}
                 aria-label={`View on GitHub, ${project.name}`}
               >
                 View on GitHub <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
-          <button className="case-close" type="button" onClick={close}>
-            Close case study <span aria-hidden="true">↑</span>
-          </button>
         </section>
       )}
     </article>
@@ -152,7 +161,7 @@ export default function Projects() {
           ))}
         </div>
         <span className="sr-only" role="status">
-          {visible.length} {category.toLowerCase()} projects
+          {visible.length} {category} projects
         </span>
       </div>
       <div className="project-grid">

@@ -6,34 +6,33 @@ export const projects = [
     name: 'Assure',
     tags: ['selected', 'security'],
     description:
-      'Built at NST Cyber (2021–2024): a multi-tenant vulnerability triage and attack-surface platform rebuilt off OutSystems.',
+      'I led the backend rebuild of a security platform that banks use to triage vulnerabilities. We replaced OutSystems and saved about $200,000 a year.',
     tech: ['TypeScript', 'NestJS', 'AWS', 'Terraform'],
     productLink: {
       href: 'https://www.nstcyber.ai/nst-platform',
       label: 'NST Platform',
     },
     summary:
-      'During my 2021–2024 run at NST Cyber, I went from founding backend engineer to leading a team of 9. We were running on OutSystems (~$200K/year), which was expensive, but the real trigger was technical: OutSystems couldn’t support the multi-tenancy and white-labeling we needed for multinational banks and cybersecurity resellers.',
+      'At NST Cyber, I went from founding backend engineer to leading a team of 9. We rebuilt Assure because OutSystems could not give each bank its own data storage and each reseller its own branding.',
     caseStudy: {
       heading: 'MULTI-TENANCY & DATA RESIDENCY',
       body: (
         <>
           <p>
-            I led the rebuild onto TypeScript, NestJS, serverless AWS, and
-            MongoDB — authoring roughly 70% of the backend and owning the
-            database design and Terraform infrastructure. The hardest part was
-            getting three-tier multi-tenancy (supertenant → tenant → project)
-            and data residency right: storage-level isolation per tenant,
-            runtime white-labeling from one frontend deployment, and CASL.js
-            RBAC/ABAC policies scoped tightly enough that nothing could leak
-            across customers.
+            I wrote about 70% of the backend in TypeScript and NestJS on AWS. I
+            designed the MongoDB schema and managed the infrastructure with
+            Terraform.
           </p>
           <p>
-            On the data side, a Kafka-triggered Lambda pipeline turned raw
-            security scans into vulnerability datasets, exploit intelligence,
-            and asset inventories. Moving infrastructure to Terraform cut
-            deployments from ~2 hours to 10–15 minutes, and Cypress E2E suites
-            brought full regressions from hours to under 30 minutes.
+            We separated data by tenant and checked permissions at the
+            supertenant, tenant and project levels with CASL.js. One frontend
+            deployment could serve every reseller under its own brand.
+          </p>
+          <p>
+            Kafka triggered Lambda functions that turned raw scans into
+            vulnerability reports and asset inventories. With Terraform,
+            deployments took 10 to 15 minutes. The Cypress regression suite took
+            less than half an hour.
           </p>
         </>
       ),
@@ -41,10 +40,10 @@ export const projects = [
       stack:
         'TypeScript · NestJS · AWS Lambda · MongoDB · CASL.js · Kafka · Cognito · Angular · Terraform · Cypress',
       metrics: [
-        ['Role', 'Founding BE → Team Lead (9 people)'],
+        ['Role', 'Founding engineer to team lead'],
         ['Backend authored', '~70%'],
-        ['OutSystems cost removed', '~$200K / year'],
-        ['Deployments', '~2 hours → 10–15 minutes'],
+        ['OutSystems cost removed', 'About $200,000 a year'],
+        ['Deployments', 'About 2 hours to 10–15 minutes'],
       ],
     },
   },
@@ -53,32 +52,29 @@ export const projects = [
     name: 'Shruti',
     tags: ['selected', 'ai', 'windows'],
     description:
-      'A local Windows dictation app with on-device transcription, LLM cleanup, and accent-aware models.',
+      'A Windows dictation app that transcribes speech and fixes punctuation on your computer. You can pick a model for your accent.',
     tech: ['C#', '.NET 8', 'whisper.cpp', 'llama.cpp'],
     storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
     summary:
-      'I liked Wispr Flow a lot — unlike Windows Voice Access, it doesn’t just dump raw speech-to-text, it actually cleans up and formats what you say. I didn’t want a subscription for something open-weight models can run locally, so I built an open-source replacement I daily-drive myself.',
+      'I liked how Wispr Flow cleaned up my dictation. I wanted that without a subscription, so I built an open source version that runs locally. I use it every day.',
     caseStudy: {
       heading: 'NATIVE STACK & REAL-WORLD BUGS',
       body: (
         <>
           <p>
-            I wrote it in C# and WinUI 3 instead of Electron or Tauri to keep
-            memory low, get a native Windows feel, and talk directly to Win32
-            for global hotkeys, focus tracking, and text insertion into
-            third-party apps. Transcription runs locally across whisper.cpp,
-            OpenVINO, and CrispASR so you can pick models that actually work for
-            your accent — native English, South Asian, or East Asian — followed
-            by a local llama.cpp pass that fixes punctuation and sentence
-            structure.
+            I chose C# and WinUI 3 to keep memory use down and call Win32
+            directly for hotkeys, focus tracking and text entry. Shruti uses
+            whisper.cpp, OpenVINO and CrispASR for transcription. A local model
+            running in llama.cpp cleans up the text.
           </p>
           <p>
-            The nastiest bug I hit wasn&rsquo;t AI — it was Horizon Zero Dawn.
-            While Shruti sat in the background, its floating mic pill ran a 960
-            ms timer calling SetWindowPos(HWND_TOPMOST), which kept pulling the
-            pill over fullscreen games and minimizing them. Setting topmost once
-            on show, skipping no-op bounds updates, and passing SWP_NOZORDER on
-            resize fixed it.
+            My strangest bug showed up in Horizon Zero Dawn. The game kept
+            minimizing while Shruti sat in the background.
+          </p>
+          <p>
+            Every 960 milliseconds the microphone indicator called SetWindowPos
+            to stay on top. I changed it to set that flag once, skip redundant
+            updates and use SWP_NOZORDER when resizing. The game stayed open.
           </p>
         </>
       ),
@@ -86,12 +82,11 @@ export const projects = [
       stack:
         'C# / .NET 8 · WinUI 3 · WASAPI · Silero VAD · whisper.cpp · CrispASR · llama.cpp · OpenVINO · SQLite',
       metrics: [
-        ['Inference', 'Local ASR + local LLM cleanup'],
-        ['Models', 'Accent-aware (native, South Asian, East Asian)'],
+        ['Inference', 'On-device transcription and editing'],
+        ['Models', 'Native, South Asian and East Asian English'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Shruti',
-        label: '→ github.com/divyangchauhan/Shruti',
       },
     },
   },
@@ -100,43 +95,41 @@ export const projects = [
     name: 'Mushak',
     tags: ['selected', 'windows'],
     description:
-      'A ~1.5 MB Rust utility for Logitech MX mice — button remapping, SmartShift, DPI, and per-app profiles without Logi Options+.',
+      'A Windows utility for Logitech MX mice. Remap buttons, adjust DPI and configure SmartShift with per-app profiles.',
     tech: ['Rust', 'Windows', 'HID++ 2.0'],
     storeUrl: 'https://apps.microsoft.com/detail/9N40MGPD7DGV',
     summary:
-      'Logi Options+ eats over 1 GB of RAM just to configure a mouse. I wanted the same core controls in a few megabytes, so I wrote my own HID++ 2.0 utility in Rust instead of C# specifically to keep the footprint tiny.',
+      'Logi Options+ used over a gigabyte of RAM to configure my mouse. I wrote a Rust utility that uses about 1.5 MB when idle.',
     caseStudy: {
-      heading: 'TWO PROCESSES & THE SCROLL-WHEEL BUG',
+      heading: 'The scroll wheel bug',
       body: (
         <>
           <p>
-            The resident tray daemon handles Win32 hooks, keystroke injection,
-            and raw HID++ 2.0 calls in about 1.5 MB of idle RAM. The settings UI
-            (ply-engine / OpenGL) runs as a separate process, so closing the
-            window actually frees its GUI and GPU memory. It supports the MX
-            Master lineup (original through MX Master 4, plus MX Vertical) — not
-            full Options+ parity yet, but the hardware features work.
+            The tray process handles Win32 hooks, keystrokes and HID++ commands.
+            The settings window runs in a separate process so closing it frees
+            both system and GPU memory.
           </p>
           <p>
-            The most annoying real-world bug was the scroll wheel. Stopping a
-            scroll would trigger a tiny reverse tick from normal hand movement
-            or lifting a finger off the wheel, causing constant scroll-backs.
-            Filtering out those micro-recoil ticks in the hook pipeline fixed
-            it. On connect, Mushak also resets leftover button diverts from
-            other software so unused buttons don&rsquo;t stay dead.
+            When I lifted my finger off the wheel, the page sometimes scrolled
+            back a few pixels. I traced it to a tiny reverse tick at the end of
+            a scroll and filtered it out in the input hook.
+          </p>
+          <p>
+            Mushak also clears old button mappings when a mouse connects.
+            Otherwise a mapping left behind by another app can leave a button
+            unresponsive.
           </p>
         </>
       ),
       asideHeading: 'STACK & FACTS',
       stack: 'Rust · Win32 · HID++ 2.0 · Ply / OpenGL · TOML',
       metrics: [
-        ['Idle RAM', '~1.5 MB (resident daemon)'],
+        ['Idle RAM', 'About 1.5 MB'],
         ['Devices', 'MX Master 1–4 · MX Vertical'],
         ['Distribution', 'Microsoft Store · winget · Scoop'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Mushak',
-        label: '→ github.com/divyangchauhan/Mushak',
       },
     },
   },
@@ -145,43 +138,40 @@ export const projects = [
     name: 'Cooperative Ledger',
     tags: ['windows'],
     description:
-      'An offline Windows ledger for a small cooperative bank — membership dues, loans, savings, shares, and Excel migration.',
+      'An offline Windows ledger for a cooperative bank. It tracks dues, loans, savings and shares, and imports existing Excel records.',
     tech: ['C#', '.NET 10', 'WPF', 'SQLite'],
     storeUrl: 'https://apps.microsoft.com/detail/9N0N11RTMWHM',
     summary:
-      'I built this for my uncle, a retired bank manager helping run a small cooperative bank. Their records lived in messy, stale Excel sheets, and he originally just asked me to generate reports from them. I offered to build a proper ledger instead.',
+      'My uncle, a retired bank manager, asked me for help making reports from old spreadsheets. He now uses this ledger to run the books without a hosting bill.',
     caseStudy: {
       heading: 'DESIGNING FOR ZERO HOSTING',
       body: (
         <>
           <p>
-            My first instinct was open-source Apache Fineract (and its forks),
-            or a simple web app. Both hit the same wall: they needed paid
-            hosting the society couldn&rsquo;t afford. Designing around that
-            constraint was the hardest part — turning what would normally be a
-            web app into an offline-first Windows desktop app backed by local
-            SQLite, with Excel import/export so my uncle could bring in existing
-            sheets without re-entering everything.
+            I considered Apache Fineract and a small web app. The cooperative
+            could not afford to keep a server running, so I built a Windows app
+            that stores everything in a local SQLite file.
           </p>
           <p>
-            It&rsquo;s in active use by him today, covering membership dues,
-            loans, member savings (with interest), and cooperative shares, with
-            dated policies so historical balances stay intact. If they ever need
-            multiple machines without paying for cloud hosting, one install can
-            act as a local server over LAN IP or a Cloudflare Tunnel.
+            My uncle could import the old Excel sheets and export reports
+            without retyping records. Each policy has an effective date so a
+            change in interest rates leaves historical balances intact.
+          </p>
+          <p>
+            If the bank needs a second computer, one installation can serve the
+            others over the local network or a Cloudflare Tunnel.
           </p>
         </>
       ),
       asideHeading: 'STACK & FACTS',
       stack: 'C# / .NET 10 · WPF · SQLite · ClosedXML',
       metrics: [
-        ['Hosting cost', '$0 (offline-first SQLite)'],
+        ['Hosting cost', '$0 with local SQLite'],
         ['Data exchange', 'Validated Excel import / export'],
         ['Status', 'In active use'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/cooperative-ledger',
-        label: '→ github.com/divyangchauhan/cooperative-ledger',
       },
     },
   },
@@ -267,7 +257,7 @@ export const projects = [
     name: 'DiffVouch',
     tags: ['ai'],
     description:
-      'A command-line tool that reviews local Git changes and pull requests. You can publish its findings as inline GitHub comments.',
+      'A command-line AI reviewer for local Git changes and pull requests. You can post the findings as inline GitHub comments.',
     tech: ['Go', 'Git', 'GitHub Apps'],
     productLink: {
       href: 'https://github.com/divyangchauhan/DiffVouch',
@@ -306,7 +296,7 @@ export const projects = [
     name: 'Tarpan',
     tags: ['ai'],
     description:
-      'Tarpan reads a death certificate and prepares letters that families can download and send to banks, insurers and public agencies.',
+      'Tarpan uses Claude to read a death certificate, then fills in letters for families to send to banks, insurers and public agencies.',
     tech: ['NestJS', 'Python', 'AWS Lambda', 'SQS'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Tarpan',

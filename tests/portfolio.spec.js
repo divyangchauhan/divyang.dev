@@ -191,11 +191,11 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     experience.getByRole('heading', { name: 'NST Cyber' }),
   ).toHaveCount(2)
   await expect(
-    experience.getByRole('link', { name: 'View résumé →' }),
+    experience.getByRole('link', { name: 'View résumé' }),
   ).toHaveAttribute('href', '/resume')
 
   await expect(
-    page.getByRole('link', { name: 'divyang@divyang.dev →' }),
+    page.getByRole('link', { name: 'divyang@divyang.dev' }),
   ).toHaveAttribute('href', 'mailto:divyang@divyang.dev')
   const contact = page.locator('#contact')
   await expect(contact.getByRole('link', { name: /^GitHub/ })).toHaveAttribute(
@@ -463,7 +463,10 @@ for (const id of ['work', 'experience', 'skills']) {
     await page.locator(`.bp-navlinks a[href="#${id}"]`).click()
     const heading = page.locator(`#${id} h2`)
     await expect(heading).toBeInViewport()
-    await page.getByRole('link', { name: 'resume', exact: true }).click()
+    await page
+      .locator('.bp-nav')
+      .getByRole('link', { name: 'Résumé', exact: true })
+      .click()
     await expect(page.locator('.bp-sheet')).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(`/#${id}`)
@@ -486,7 +489,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
 
-  await page.getByRole('link', { name: 'resume' }).click()
+  await page.locator('.bp-nav').getByRole('link', { name: 'Résumé' }).click()
   await expect(page).toHaveURL(/\/resume$/)
   await expect(
     page.getByRole('heading', { level: 1, name: 'Divyang Chauhan' }),
@@ -524,7 +527,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
   await expect(sheet).not.toContainText('viem')
 
   // "Download PDF" serves the maintained file, not a window.print() dialog.
-  const download = page.getByRole('link', { name: '↓ Download PDF' })
+  const download = page.getByRole('link', { name: 'Download PDF' })
   await expect(download).toHaveAttribute(
     'href',
     '/assets/Divyang-Chauhan-Resume.pdf',
@@ -554,7 +557,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
   }))
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
 
-  await page.getByRole('link', { name: '← back to site' }).click()
+  await page.getByRole('link', { name: 'Back to site' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('#work')).toHaveCount(1)
 })
@@ -619,8 +622,7 @@ test('the 404 keeps the failed request legible at 320px', async ({ page }) => {
   }))
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
 
-  // The "→ 404" verdict is the point of that line, so at this width it wraps
-  // rather than being clipped by the ellipsis that serves wider screens.
+  // Keep both the failed path and the status visible on narrow screens.
   const clipped = await page.locator('.bp-404-req').evaluate((el) => ({
     scrollWidth: el.scrollWidth,
     clientWidth: el.clientWidth,
@@ -663,7 +665,13 @@ test('a long missing URL keeps the 404 status visible on tablets', async ({
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto('/missing/' + 'a'.repeat(60))
   const request = page.locator('.bp-404-req')
-  await expect(request).toContainText('/missing/')
+  await expect(request).toContainText('/missing/' + 'a'.repeat(60))
+  expect(
+    await request
+      .locator('span')
+      .first()
+      .evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true)
   expect(
     await request.evaluate((node) => node.scrollWidth <= node.clientWidth),
   ).toBe(true)

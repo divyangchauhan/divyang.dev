@@ -1,3 +1,5 @@
+import Envelope from './Envelope'
+
 export default function Hero() {
   return (
     <header id="top" className="hero">
@@ -10,18 +12,7 @@ export default function Hero() {
             View the work <span aria-hidden="true">↓</span>
           </a>
           <a className="action" href="mailto:divyang@divyang.dev">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <rect x="2" y="4.5" width="20" height="15" rx="2.5" />
-              <path d="m3 6 9 7 9-7" />
-            </svg>
+            <Envelope />
             Email me
           </a>
         </div>

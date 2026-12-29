@@ -30,7 +30,7 @@ export default function Nav({ hashBase = '' }) {
           <a href={`${hashBase}#work`}>projects</a>
           <a href={`${hashBase}#experience`}>experience</a>
           <a href={`${hashBase}#skills`}>skills</a>
-          <a href="/resume">resume</a>
+          <a href="/resume">Résumé</a>
           <a className="nav-contact" href={`${hashBase}#contact`}>
             contact
           </a>

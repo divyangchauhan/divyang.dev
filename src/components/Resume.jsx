@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import PrintButton from './PrintButton'
 
 const contactLinks = [
   { label: 'divyang@divyang.dev', href: 'mailto:divyang@divyang.dev' },
@@ -105,14 +106,18 @@ export default function Resume() {
   return (
     <main className="bp-resume-page">
       <div className="bp-no-print resume-actions">
-        <Link href="/">← back to site</Link>
+        <Link href="/">
+          <span aria-hidden="true">← </span>Back
+          <span className="back-detail"> to site</span>
+        </Link>
+        <PrintButton />
         {/* The maintained PDF is built from the separate LaTeX résumé source. */}
         <a
           className="action primary"
           href="/assets/Divyang-Chauhan-Resume.pdf"
           download
         >
-          ↓ Download PDF
+          <span aria-hidden="true">↓</span> Download PDF
         </a>
       </div>
 
