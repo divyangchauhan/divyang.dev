@@ -87,6 +87,12 @@ test('work filters narrow the card list by tag', async ({ page }) => {
     'Tarpan',
   ])
 
+  for (const name of ['Pramana', 'DiffVouch', 'Tarpan']) {
+    await expect(
+      projectCard(page, name).getByRole('link'),
+    ).toHaveAccessibleName(`GitHub, ${name}`)
+  }
+
   const selectedButton = page.getByRole('button', {
     name: 'Selected',
     exact: true,
@@ -119,6 +125,10 @@ test('case studies expand one at a time', async ({ page }) => {
   })
   await expect(study.getByText('STACK & FACTS')).toBeVisible()
   await expect(study.getByText('Hosting cost', { exact: true })).toBeVisible()
+
+  // Re-selecting the active category leaves the reader in the current study.
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+  await expect(study).toBeVisible()
 
   // Opening another card closes the first.
   await assureToggle.click()
@@ -171,7 +181,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(
     projectCard(page, 'Cooperative Ledger').getByRole('link', {
-      name: 'Microsoft Store',
+      name: 'Microsoft Store, Cooperative Ledger',
     }),
   ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
@@ -670,7 +680,7 @@ test('a long missing URL keeps the 404 status visible on tablets', async ({
   await page.setViewportSize({ width: 768, height: 1024 })
   const path = '/missing/' + 'a'.repeat(60)
   await page.goto(path + '?token=private#fragment')
-  const report = page.getByRole('link', { name: 'Report a broken link' })
+  const report = page.getByRole('link', { name: 'Report by email' })
   await expect(report).toHaveAttribute('href', /body=%2Fmissing%2F/)
   expect(
     new URL(await report.getAttribute('href')).searchParams.get('body'),

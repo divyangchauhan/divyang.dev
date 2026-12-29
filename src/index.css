@@ -44,7 +44,6 @@ button:focus-visible,
 .bp-404-req [tabindex]:focus-visible {
   outline: 2px solid #2f3ad1;
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -995,6 +994,21 @@ a:not(.action, .brand, .nav-contact):hover,
 .skills-grid {
   gap: 32px 56px;
   margin-top: 32px;
+}
+@media (max-width: 920px) {
+  .skills-grid ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  .skills-grid li {
+    margin: 0;
+    font-size: 15px;
+    gap: 6px;
+  }
+  .skills-grid {
+    column-gap: 24px;
+  }
 }
 #contact {
   background: #f6f7fb;

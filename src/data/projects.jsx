@@ -318,8 +318,7 @@ export const projects = [
       asideHeading: 'Document processing',
       stack: 'React, NestJS, PostgreSQL, Python, Pydantic, WeasyPrint, AWS',
       metrics: [
-        ['Institution types', '16'],
-        ['Templates', '15, with one shared by two types'],
+        ['Coverage', '15 templates for 16 institution types'],
         ['Output', 'PDF letters'],
       ],
     },

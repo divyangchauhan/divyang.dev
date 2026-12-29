@@ -44,7 +44,7 @@ export function ReportLink() {
       className="action"
       href={`mailto:divyang@divyang.dev?subject=Broken%20link%20on%20divyang.dev&body=${encodeURIComponent(path)}`}
     >
-      Report a broken link
+      Report by email
     </a>
   )
 }

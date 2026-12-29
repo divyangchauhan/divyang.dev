@@ -13,6 +13,7 @@ const otherProjects = [
 ]
 
 function ProjectCard({ project, open, onToggle, toggle }) {
+  const destination = project.productLink?.label ?? 'Microsoft Store'
   return (
     <article className="project" aria-labelledby={project.id}>
       <div className="project-head">
@@ -46,9 +47,11 @@ function ProjectCard({ project, open, onToggle, toggle }) {
           </svg>
         </button>
         {(project.storeUrl || project.productLink) && (
-          <a href={project.storeUrl ?? project.productLink.href}>
-            {project.productLink?.label ?? 'Microsoft Store'}{' '}
-            <span aria-hidden="true">↗</span>
+          <a
+            href={project.storeUrl ?? project.productLink.href}
+            aria-label={`${destination}, ${project.name}`}
+          >
+            {destination} <span aria-hidden="true">↗</span>
           </a>
         )}
       </div>
@@ -187,6 +190,7 @@ export default function Projects() {
               key={key}
               aria-pressed={filter === key}
               onClick={() => {
+                if (filter === key) return
                 setFilter(key)
                 setOpen(null)
               }}
