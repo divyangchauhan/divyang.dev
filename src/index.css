@@ -869,6 +869,9 @@ a:not(.action, .brand, .nav-contact):hover,
 .bp-prose code {
   font: 0.9em var(--mono);
   color: var(--ink);
+  background: #e9edfa;
+  padding: 1px 4px;
+  border-radius: 4px;
 }
 .bp-prose p:last-child {
   margin-bottom: 0;
@@ -998,9 +1001,14 @@ a:not(.action, .brand, .nav-contact):hover,
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 20px;
+    border-bottom: 1px solid var(--rule);
   }
   .case-facts dl div {
     padding: 0 0 10px;
+    border: 0;
+  }
+  .case-facts dd {
+    text-wrap: balance;
   }
 }
 .job,
@@ -1268,6 +1276,15 @@ a:not(.action, .brand, .nav-contact):hover,
     padding: 14px 0;
     flex-wrap: wrap;
     font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .more {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .more strong {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 380px) {

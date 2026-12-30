@@ -223,7 +223,7 @@ export default function Projects() {
         {cards}
       </div>
       <div className="more">
-        <strong>More projects across categories</strong>
+        <strong>Project sites and repositories</strong>
         {otherProjects
           .filter(
             ([, url]) => !visible.some((p) => p.productLink?.href === url),

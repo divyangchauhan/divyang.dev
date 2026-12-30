@@ -51,15 +51,19 @@ export default function HashScroll() {
   useEffect(() => {
     const nav = document.querySelector('.bp-nav')
     const sections = [...nav.querySelectorAll('.bp-navlinks a[href^="#"]')].map(
-      (link) => ({ link, heading: document.querySelector(`${link.hash} h2`) }),
+      (link) => ({
+        link,
+        section: document.getElementById(link.hash.slice(1)),
+      }),
     )
     let current
 
     function markCurrentSection() {
       const top = nav.offsetHeight
-      const threshold = top + Math.max(48, window.innerHeight * 0.15)
+      // The space above the heading can belong to a child, as it does in Contact.
+      const threshold = top + hashSectionTopGap + 1
       let next = sections.findLast(
-        ({ heading }) => heading.getBoundingClientRect().top <= threshold,
+        ({ section }) => section.getBoundingClientRect().top <= threshold,
       )
 
       // On tall screens Skills and Contact can both land at the end of the page.
@@ -71,7 +75,8 @@ export default function HashScroll() {
           ({ link }) => link.hash === window.location.hash,
         )
         next =
-          target && target.heading.getBoundingClientRect().top >= top
+          target &&
+          target.section.querySelector('h2').getBoundingClientRect().top >= top
             ? target
             : sections.at(-1)
       }

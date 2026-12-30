@@ -118,7 +118,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'STACK & FACTS',
-      stack: 'Rust, Win32, HID++ 2.0, Ply, OpenGL, TOML',
+      stack: 'Rust, Win32, HID++\u00a02.0, Ply, OpenGL, TOML',
       metrics: [
         ['Idle RAM', 'About 1.5 MB'],
         ['Devices', 'MX Master 1–4, MX Vertical'],
@@ -288,7 +288,7 @@ export const projects = [
     name: 'Tarpan',
     tags: ['ai'],
     description:
-      'Tarpan helps families notify banks, insurers and public agencies after a death. It drafts letters using details from the death certificate.',
+      'Claude extracts details from a death certificate. Tarpan uses them to draft letters for banks, insurers and public agencies.',
     tech: ['NestJS', 'Python', 'AWS Lambda', 'SQS'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Tarpan',

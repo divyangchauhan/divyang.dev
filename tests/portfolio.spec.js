@@ -486,6 +486,14 @@ test('navigation tracks scrolling and distinguishes links that land at the botto
   await expect(current).toHaveAttribute('href', '#experience')
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(current).toHaveCount(0)
+
+  // Contact has more space above its heading than the other sections.
+  await page.setViewportSize({ width: 740, height: 350 })
+  const contact = page.locator('.bp-navlinks a[href="#contact"]')
+  await contact.click()
+  await expect(current).toHaveAttribute('href', '#contact')
+  await contact.click()
+  await expect(current).toHaveAttribute('href', '#contact')
 })
 
 for (const id of ['work', 'experience', 'skills']) {
