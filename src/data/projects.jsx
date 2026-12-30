@@ -5,42 +5,38 @@ export const projects = [
     id: 'assure',
     name: 'Assure',
     tags: ['selected', 'security'],
+    outcome: 'About $200,000 saved a year',
     description:
-      'I led the backend rebuild of a security platform that banks use to triage vulnerabilities. We replaced OutSystems and saved about $200,000 a year.',
+      'I led a team of nine at NST Cyber. We replaced OutSystems on a platform banks use to triage vulnerabilities.',
     tech: ['TypeScript', 'NestJS', 'AWS', 'Terraform'],
     productLink: {
       href: 'https://www.nstcyber.ai/nst-platform',
       label: 'NST Platform',
     },
     summary:
-      'Each bank needed separate storage. Each reseller wanted its own branding. I led a team of 9 at NST Cyber to deliver both.',
+      'I automated AWS deployments with Terraform. A two-hour job now takes 10\u00a0to\u00a015\u00a0minutes.',
     caseStudy: {
       heading: 'How we separated bank data',
       body: (
         <>
           <p>
-            I designed the MongoDB schema and wrote about 70% of the backend. We
-            isolated each tenant&apos;s data and used CASL.js to check access at
-            the supertenant, tenant and project levels.
+            Each bank needed separate storage. I designed the MongoDB schema to
+            isolate their data. CASL.js checked access at the supertenant,
+            tenant and project levels.
           </p>
           <p>
             A single Angular deployment served every reseller under its own
             brand. Kafka triggered Lambda functions to turn raw scans into
             vulnerability reports and asset inventories.
           </p>
-          <p>
-            I managed AWS deployments with Terraform. Our Cypress regression
-            suite ran in under half an hour.
-          </p>
         </>
       ),
       asideHeading: 'OWNERSHIP & IMPACT',
-      stack:
-        'TypeScript, NestJS, AWS Lambda, MongoDB, CASL.js, Kafka, Cognito, Angular, Terraform, Cypress',
+      stack: 'AWS Lambda, MongoDB, CASL.js, Kafka, Cognito, Angular, Cypress',
       metrics: [
         ['My role', 'Founding engineer to team lead'],
-        ['OutSystems cost removed', 'About $200,000 a year'],
-        ['Deployments', 'About 2 hours to 10–15 minutes'],
+        ['Backend code I wrote', 'About 70%'],
+        ['Cypress test suite', 'Under 30 minutes'],
       ],
     },
   },
@@ -48,35 +44,36 @@ export const projects = [
     id: 'shruti',
     name: 'Shruti',
     tags: ['selected', 'ai', 'windows'],
+    outcome: 'Offline dictation, no subscription',
     description:
-      'A Windows dictation app that transcribes speech and fixes punctuation on your computer. You can pick a model for your accent.',
+      'My Windows app transcribes speech and fixes punctuation on your device. Pick a model for your accent.',
     tech: ['C#', '.NET 8', 'whisper.cpp', 'llama.cpp'],
     storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
-    summary:
-      'I liked how Wispr Flow cleaned up my dictation. I built an open source alternative that runs locally without a subscription. I use it every day.',
+    summary: 'My microphone indicator kept minimizing Horizon Zero Dawn.',
     caseStudy: {
-      heading: 'Native stack & real-world bugs',
+      heading: 'The microphone bug',
       body: (
         <>
           <p>
-            I chose C# and WinUI 3 to keep memory use down and call Win32
-            directly for hotkeys, focus and text entry. A local model in
-            llama.cpp cleans up each transcript.
-          </p>
-          <p>
-            Then Horizon Zero Dawn kept minimizing. Shruti was running in the
-            background, and its microphone indicator called{' '}
-            <code>SetWindowPos</code> every 960 milliseconds to stay on top.
+            Shruti was running in the background, and its microphone indicator
+            called <code>SetWindowPos</code> every 960 milliseconds to stay on
+            top.
           </p>
           <p>
             I set the flag once, skipped redundant updates and used{' '}
             <code>SWP_NOZORDER</code> on resize. The game stayed open.
           </p>
+          <h4>Why I chose WinUI</h4>
+          <p>
+            I use Shruti every day as an open source alternative to Wispr Flow.
+            C# and WinUI&nbsp;3 let me keep memory use low and call Win32
+            directly for hotkeys, focus and text entry. A local model in
+            llama.cpp cleans up each transcript.
+          </p>
         </>
       ),
       asideHeading: 'STACK & FACTS',
-      stack:
-        'C#, .NET 8, WinUI 3, WASAPI, Silero VAD, whisper.cpp, CrispASR, llama.cpp, OpenVINO, SQLite',
+      stack: 'WinUI\u00a03, WASAPI, Silero VAD, CrispASR, OpenVINO, SQLite',
       metrics: [
         ['Inference', 'On-device transcription and editing'],
         ['English accents', 'Native, South Asian and East Asian'],
@@ -90,12 +87,13 @@ export const projects = [
     id: 'mushak',
     name: 'Mushak',
     tags: ['selected', 'windows'],
+    outcome: 'About 1.5\u00a0MB of RAM at idle',
     description:
-      'A Windows utility for Logitech MX mice. Remap buttons, adjust DPI and configure SmartShift with per-app profiles.',
+      'I built a Windows utility for Logitech MX mice. Remap buttons, adjust DPI and set SmartShift for each app.',
     tech: ['Rust', 'Windows', 'HID++ 2.0'],
     storeUrl: 'https://apps.microsoft.com/detail/9N40MGPD7DGV',
     summary:
-      'Logi Options+ used over a gigabyte of RAM to configure my mouse. I wrote a Rust utility that uses about 1.5 MB when idle.',
+      'Logi Options+ used over a gigabyte of RAM. I split my Rust replacement into two processes.',
     caseStudy: {
       heading: 'The scroll wheel bug',
       body: (
@@ -106,22 +104,22 @@ export const projects = [
             a scroll and filtered it out in the input hook.
           </p>
           <p>
-            The tray process handles Win32 hooks, keystrokes and HID++ commands.
-            The settings window runs in a separate process so closing it frees
-            both system and GPU memory.
+            I also found that old mappings could leave a button unresponsive.
+            Mushak clears them when the mouse connects.
           </p>
+          <h4>Keeping memory use low</h4>
           <p>
-            Mushak also clears old button mappings when a mouse connects.
-            Otherwise a mapping left behind by another app can leave a button
-            unresponsive.
+            The tray process handles Win32 hooks, keystrokes and HID++ commands.
+            Closing the separate settings process frees both system and GPU
+            memory.
           </p>
         </>
       ),
       asideHeading: 'STACK & FACTS',
-      stack: 'Rust, Win32, HID++\u00a02.0, Ply, OpenGL, TOML',
+      stack: 'Win32, Ply, OpenGL, TOML',
       metrics: [
-        ['Idle RAM', 'About 1.5 MB'],
-        ['Devices', 'MX Master 1–4, MX Vertical'],
+        ['Background process', 'Win32 tray app'],
+        ['Devices', 'MX Master\u00a01–4, MX Vertical'],
         ['Distribution', 'Microsoft Store, winget, Scoop'],
       ],
       link: {
@@ -133,20 +131,21 @@ export const projects = [
     id: 'cooperative-ledger',
     name: 'Cooperative Ledger',
     tags: ['windows'],
+    outcome: 'No hosting costs',
     description:
-      'An offline Windows ledger for a cooperative bank. It tracks dues, loans, savings and shares, and imports existing Excel records.',
+      'I built an offline Windows ledger for a cooperative bank. It tracks loans, savings, dues and shares.',
     tech: ['C#', '.NET 10', 'WPF', 'SQLite'],
     storeUrl: 'https://apps.microsoft.com/detail/9N0N11RTMWHM',
     summary:
-      'My uncle, a retired bank manager, asked me for help making reports from old spreadsheets. He now uses this ledger to run the books without a hosting bill.',
+      'My uncle, a retired bank manager, needed reports from old spreadsheets. The bank had no budget for a server.',
     caseStudy: {
       heading: 'Designing for zero hosting',
       body: (
         <>
           <p>
-            I considered Apache Fineract and a small web app. The cooperative
-            could not afford to keep a server running, so I built a Windows app
-            that stores everything in a local SQLite file.
+            I considered Apache Fineract and a small web app. I kept the records
+            in a local SQLite file so the bank could run everything on one
+            computer.
           </p>
           <p>
             My uncle could import the old Excel sheets and export reports
@@ -160,7 +159,7 @@ export const projects = [
         </>
       ),
       asideHeading: 'STACK & FACTS',
-      stack: 'C#, .NET 10, WPF, SQLite, ClosedXML',
+      stack: 'ClosedXML',
       metrics: [
         ['Hosting cost', '$0 with local SQLite'],
         ['Data exchange', 'Validated Excel import and export'],
@@ -175,15 +174,16 @@ export const projects = [
     id: 'pramana',
     name: 'Pramana',
     tags: ['ai', 'security'],
+    outcome: 'A second check for every finding',
     description:
-      'An AI auditor for smart contracts. It reruns tests on a clean copy of the code to check the findings its agents report.',
+      'My AI auditor reruns tests on a clean copy of a smart contract to verify the bugs its agents report.',
     tech: ['Python', 'Solidity', 'Foundry'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Pramana',
       label: 'GitHub',
     },
     summary:
-      'I wanted to know if a second agent could confirm a bug without seeing how the first agent found it.',
+      'Can a second agent reproduce a bug without seeing how the first agent found it?',
     caseStudy: {
       heading: 'An independent check',
       body: (
@@ -200,8 +200,8 @@ export const projects = [
           </p>
         </>
       ),
-      asideHeading: 'The evaluation set',
-      stack: 'Python, Solidity, Foundry, Slither',
+      asideHeading: 'How I test the models',
+      stack: 'Slither',
       metrics: [
         ['Test contracts', '9 original and 9 patched'],
         ['Known bugs', '14 across 11 categories'],
@@ -249,17 +249,17 @@ export const projects = [
     id: 'diffvouch',
     name: 'DiffVouch',
     tags: ['ai'],
+    outcome: 'AI code review in your terminal',
     description:
-      'A command-line AI reviewer for local Git changes and pull requests. You can post the findings as inline GitHub comments.',
+      'Review local Git changes or pull requests, then post findings as inline comments on GitHub.',
     tech: ['Go', 'Git', 'GitHub Apps'],
     productLink: {
       href: 'https://github.com/divyangchauhan/DiffVouch',
       label: 'GitHub',
     },
-    summary:
-      'DiffVouch checks Git changes against a review policy. What happens when the pull request changes that policy?',
+    summary: 'What if a pull request changes the very rules used to review it?',
     caseStudy: {
-      heading: 'The base commit sets the rules',
+      heading: 'The base commit decides',
       body: (
         <>
           <p>
@@ -275,9 +275,8 @@ export const projects = [
         </>
       ),
       asideHeading: 'Review options',
-      stack: 'Go, Git, GitHub Apps',
       metrics: [
-        ['Scope', 'Working tree, staged changes, branch or pull request'],
+        ['Scope', 'Local, staged, branch or PR diffs'],
         ['Output', 'Terminal, JSON or GitHub review'],
         ['GitHub verdict', 'Comment only'],
       ],
@@ -287,15 +286,16 @@ export const projects = [
     id: 'tarpan',
     name: 'Tarpan',
     tags: ['ai'],
+    outcome: 'One certificate, multiple letters',
     description:
-      'Claude extracts details from a death certificate. Tarpan uses them to draft letters for banks, insurers and public agencies.',
+      'Claude reads the death certificate. Families check the details once and draft letters for banks, insurers and public agencies.',
     tech: ['NestJS', 'Python', 'AWS Lambda', 'SQS'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Tarpan',
       label: 'GitHub',
     },
     summary:
-      'A bank and an insurer need different letters, but both ask for the same details about the person who died. I wanted the family to be able to check those details once.',
+      'A bank and an insurer need different letters. I wanted families to check the same details just once.',
     caseStudy: {
       heading: 'Two queues, one worker',
       body: (
@@ -313,10 +313,9 @@ export const projects = [
         </>
       ),
       asideHeading: 'Document processing',
-      stack: 'React, NestJS, PostgreSQL, Python, Pydantic, WeasyPrint, AWS',
+      stack: 'React, PostgreSQL, Pydantic, WeasyPrint',
       metrics: [
-        ['Institution types', '16'],
-        ['Letter templates', '15, with one shared by two types'],
+        ['Coverage', '15 templates for 16 institution types'],
         ['Output', 'PDF letters'],
       ],
     },
@@ -325,20 +324,20 @@ export const projects = [
     id: 'tigress',
     name: 'Tigress',
     tags: ['selected', 'security'],
+    outcome: '75% less time per scan',
     description:
-      'The backend for a vulnerability scanner. I changed how it distributed work across servers and cut scan time by 75%.',
+      'I changed how our vulnerability scanner splits work across servers so idle workers can share the load.',
     tech: ['Python', 'Django', 'Celery', 'MySQL'],
     productLink: { href: 'https://www.nstcyber.ai', label: 'NST Cyber' },
-    summary:
-      'We had spare workers, but a single scan could still keep one server busy while the others sat idle.',
+    summary: 'A scan could tie up one server while the others sat idle.',
     caseStudy: {
-      heading: 'Sharing a scan across servers',
+      heading: 'Splitting a scan',
       body: (
         <>
           <p>
-            Another engineer and I traced the problem to the way the API handed
-            work to Celery. Once one server picked up a scan, the way we chained
-            the tasks kept the rest of that scan on the same machine.
+            Another engineer and I found that the API handed a whole chain of
+            Celery tasks to one server. Once it picked up a scan, every task in
+            that scan ran on the same machine.
           </p>
           <p>
             I changed the dispatch logic in the Django API so available workers
@@ -348,11 +347,11 @@ export const projects = [
         </>
       ),
       asideHeading: 'Ownership & impact',
-      stack: 'Python, Django REST Framework, Celery, MySQL',
+      stack: 'Django REST Framework',
       metrics: [
         ['Scan time', 'Down 75%'],
         ['Database size', 'Over 10 million records'],
-        ['Responsibilities', 'Backend API, database design and deployment'],
+        ['My role', 'API, database design and deployment'],
       ],
     },
   },
@@ -404,4 +403,5 @@ export const filters = [
   { key: 'security', label: 'Security' },
   { key: 'ai', label: 'AI' },
   { key: 'windows', label: 'Desktop' },
+  { key: 'all', label: 'All' },
 ]

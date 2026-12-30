@@ -1,33 +1,54 @@
 const jobs = [
   {
     company: 'NST Cyber',
-    dates: 'Sep 2026 to present, remote',
+    dates: 'Sep 2026 to present',
     role: 'Principal Software Engineer',
     stack: 'AWS, Kubernetes, Terraform, Ansible, Helm, RabbitMQ',
     highlights: [
-      'I manage infrastructure across 14 AWS accounts, Azure and Contabo. I fixed a database issue that crashed Airflow about 20 times a month.',
-      'I improved reliability across 3 scan engines and 18 workers. Nuclei workers check CPU and memory across 5 hosts before accepting signed RabbitMQ jobs.',
-      'I built shared Terraform configurations for Diablo and Ifrit and standardized tooling across 90+ repositories.',
+      <>
+        I manage <b>14 AWS accounts</b>, plus infrastructure on Azure and
+        Contabo.
+      </>,
+      <>
+        I stopped about <b>20 Airflow crashes</b> a month and fixed memory
+        errors across 3 scan engines and 18 workers.
+      </>,
+      <>
+        I built shared Terraform modules and standardized tools across{' '}
+        <b>90+ repositories</b>.
+      </>,
     ],
   },
   {
     company: 'Kleros',
-    dates: 'Feb 2024 to Sep 2026, remote',
+    dates: 'Feb 2024 to Sep 2026',
     role: 'Senior Backend Engineer',
     stack: 'TypeScript, NestJS, PostgreSQL, EVM',
     highlights: [
-      'I led the split of the API and automation services and moved over 57,000 events between databases with about a minute of downtime.',
-      'I built Atlas to read events from 3 blockchains without a release for each new contract. It fed 23+ consumers, including alerts for over 700 active jurors.',
+      <>
+        I led the API split and migrated over <b>57,000 events</b> with about a
+        minute of downtime.
+      </>,
+      <>
+        I built Atlas to relay events from 3 blockchains to <b>23+ consumers</b>{' '}
+        and alert over 700 active jurors.
+      </>,
     ],
   },
   {
     company: 'NST Cyber',
-    dates: 'Mar 2021 to Feb 2024, remote',
+    dates: 'Mar 2021 to Feb 2024',
     role: 'Software Engineer → Team\u00a0Lead',
     stack: 'TypeScript, NestJS, Python, AWS, Terraform',
     highlights: [
-      'I joined as a software engineer and became team lead in January 2023. Our team of 9 rebuilt Assure, a vulnerability management platform for multinational banks.',
-      'I wrote about 70% of the backend, designed the database and managed the Terraform infrastructure. The rebuild replaced an OutSystems subscription that cost about $200,000 a year.',
+      <>
+        In January 2023, I took the lead on a <b>team of nine</b> rebuilding
+        Assure for multinational banks.
+      </>,
+      <>
+        I designed the database and wrote about 70% of the backend. Replacing
+        OutSystems saved <b>about $200,000 a year</b>.
+      </>,
     ],
   },
 ]
@@ -47,13 +68,16 @@ export default function Experience() {
         <article className="job" key={job.dates}>
           <div>
             <h3>{job.company}</h3>
-            <small>{job.dates}</small>
+            <small>
+              {job.dates}
+              <span className="location">Remote</span>
+            </small>
           </div>
           <div>
             <strong>{job.role}</strong>
             <ul>
-              {job.highlights.map((text) => (
-                <li key={text}>{text}</li>
+              {job.highlights.map((text, index) => (
+                <li key={index}>{text}</li>
               ))}
             </ul>
             {job.stack && <small>{job.stack}</small>}

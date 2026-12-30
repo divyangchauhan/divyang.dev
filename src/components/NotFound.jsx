@@ -4,6 +4,7 @@ import RequestedPath, { ReportLink } from './RequestedPath'
 
 const destinations = [
   ['Projects', '/#work'],
+  ['Experience', '/#experience'],
   ['Skills', '/#skills'],
   ['Résumé', '/resume'],
 ]

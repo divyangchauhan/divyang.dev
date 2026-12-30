@@ -1,17 +1,18 @@
 const groups = [
   {
-    label: 'AI SYSTEMS',
+    label: 'AI systems',
+    longNames: true,
     items: [
       'Agent orchestration',
       'Tool calling',
       'Structured outputs',
       'Context isolation',
-      'Evaluation harnesses',
+      'Evaluation tools',
       'Regression testing',
     ],
   },
   {
-    label: 'LANGUAGES & DATABASES',
+    label: 'Languages and databases',
     items: [
       'Python',
       'TypeScript',
@@ -24,19 +25,19 @@ const groups = [
     ],
   },
   {
-    label: 'FRAMEWORKS',
+    label: 'Frameworks',
     items: [
       'Node.js',
       'NestJS',
-      'Django REST Framework',
       'Pydantic',
       'GraphQL',
       'React',
       'Next.js',
+      'Django REST Framework',
     ],
   },
   {
-    label: 'INFRASTRUCTURE & MESSAGING',
+    label: 'Infrastructure and messaging',
     items: [
       'AWS',
       'Kubernetes',
@@ -60,9 +61,16 @@ export default function Skills() {
         {groups.map((group) => (
           <div key={group.label}>
             <h3>{group.label}</h3>
-            <ul>
+            <ul className={group.longNames ? 'long-names' : undefined}>
               {group.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li
+                  key={item}
+                  className={
+                    item === 'Django REST Framework' ? 'wide' : undefined
+                  }
+                >
+                  {item}
+                </li>
               ))}
             </ul>
           </div>

@@ -1,8 +1,11 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { filters, projects } from '../data/projects'
 import ProjectIcon from './ProjectIcon'
+
+// Untagged projects only appear in the external links.
+const studies = projects.filter((project) => project.tags.length > 0)
 
 const otherProjects = [
   ['Kleros Atlas', 'https://kleros.io'],
@@ -34,6 +37,7 @@ function ProjectCard({ project, open, onToggle, toggle }) {
         <ProjectIcon id={project.id} />
         <h3 id={project.id}>{project.name}</h3>
       </div>
+      <strong className="result">{project.outcome}</strong>
       <p>{project.description}</p>
       <div className="tags">
         {project.tech.map((item) => (
@@ -67,10 +71,6 @@ function ProjectCard({ project, open, onToggle, toggle }) {
 
 function CaseStudy({ project, close }) {
   const study = project.caseStudy
-  const link = study.link ?? project.productLink
-  const label = link?.href.startsWith('https://github.com/')
-    ? 'View on GitHub'
-    : link?.label
 
   return (
     <section
@@ -85,6 +85,10 @@ function CaseStudy({ project, close }) {
         </h3>
         <p>{project.summary}</p>
       </div>
+      <div className="bp-prose">
+        <h4>{study.heading}</h4>
+        {study.body}
+      </div>
       <div className="case-facts">
         <h4>{study.asideHeading}</h4>
         <dl>
@@ -95,16 +99,12 @@ function CaseStudy({ project, close }) {
             </div>
           ))}
         </dl>
+        {study.stack && (
+          <p className="case-stack">
+            <strong>Also used</strong> {study.stack}
+          </p>
+        )}
       </div>
-      <div className="bp-prose">
-        <h4>{study.heading}</h4>
-        {study.body}
-      </div>
-      {study.stack && (
-        <p className="case-stack">
-          <strong>Built with</strong> {study.stack}
-        </p>
-      )}
       <div className="case-actions">
         <button
           className="case-close"
@@ -117,9 +117,12 @@ function CaseStudy({ project, close }) {
           </span>
           <StudyChevron />
         </button>
-        {link && (
-          <a href={link.href} aria-label={`${label}, ${project.name}`}>
-            {label} <span aria-hidden="true">↗</span>
+        {study.link && (
+          <a
+            href={study.link.href}
+            aria-label={`View on GitHub, ${project.name}`}
+          >
+            View on GitHub <span aria-hidden="true">↗</span>
           </a>
         )}
       </div>
@@ -130,10 +133,14 @@ function CaseStudy({ project, close }) {
 export default function Projects() {
   const [filter, setFilter] = useState('selected')
   const [open, setOpen] = useState(null)
-  const visible = projects.filter((project) => project.tags.includes(filter))
+  const visible =
+    filter === 'all'
+      ? studies
+      : studies.filter((project) => project.tags.includes(filter))
   const category = filters.find(({ key }) => key === filter).label
 
   const grid = useRef(null)
+  const categories = useRef(null)
   const toggle = useRef(null)
   const [columns, setColumns] = useState(1)
 
@@ -156,11 +163,18 @@ export default function Projects() {
     const button = toggle.current
     const card = button.closest('article')
     const { top, bottom } = card.getBoundingClientRect()
-    const navHeight = document.querySelector('.bp-nav').offsetHeight
-    if (top < navHeight || bottom > innerHeight - 220) {
+    const navHeight = document
+      .querySelector('.bp-nav')
+      .getBoundingClientRect().bottom
+    const bar = categories.current.getBoundingClientRect()
+    const clipped = bar.top < navHeight && bar.bottom > navHeight
+    if (clipped || top < navHeight || bottom > innerHeight - 220) {
       // Keep the card for context unless it would push the story off screen.
       const target = bottom - top + 320 <= innerHeight ? card : button
-      target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      window.scrollBy({
+        top: target.getBoundingClientRect().top - navHeight - 12,
+        behavior: 'instant',
+      })
     }
   }, [open])
 
@@ -171,14 +185,20 @@ export default function Projects() {
     setOpen(null)
   }
 
-  const cards = visible.map((project) => (
-    <ProjectCard
-      key={project.id}
-      project={project}
-      open={open === project}
-      toggle={toggle}
-      onToggle={() => setOpen(open === project ? null : project)}
-    />
+  const cards = visible.map((project, index) => (
+    <Fragment key={project.id}>
+      {filter === 'all' && index === Math.ceil(visible.length / 2) && (
+        <a className="change-category" href="#work">
+          Back to filters <span aria-hidden="true">↑</span>
+        </a>
+      )}
+      <ProjectCard
+        project={project}
+        open={open === project}
+        toggle={toggle}
+        onToggle={() => setOpen(open === project ? null : project)}
+      />
+    </Fragment>
   ))
   if (open) {
     const endOfRow = Math.ceil((visible.indexOf(open) + 1) / columns) * columns
@@ -192,8 +212,19 @@ export default function Projects() {
   return (
     <section id="work" className="wrap section">
       <div className="section-head">
-        <h2>{category} projects</h2>
-        <div className="filters" role="group" aria-label="Project categories">
+        <div>
+          <h2>{category} projects</h2>
+          <span className="study-count" role="status">
+            <span className="sr-only">{category} projects, </span>
+            {visible.length} of {studies.length} case studies
+          </span>
+        </div>
+        <div
+          ref={categories}
+          className="filters"
+          role="group"
+          aria-label="Project categories"
+        >
           {filters.map(({ key, label }) => (
             <button
               type="button"
@@ -209,9 +240,6 @@ export default function Projects() {
             </button>
           ))}
         </div>
-        <span className="sr-only" role="status">
-          {visible.length} {category} projects
-        </span>
       </div>
       <div
         ref={grid}
@@ -222,8 +250,13 @@ export default function Projects() {
       >
         {cards}
       </div>
+      {filter === 'all' && (
+        <a className="back-to-filters" href="#work">
+          Back to filters <span aria-hidden="true">↑</span>
+        </a>
+      )}
       <div className="more">
-        <strong>Project sites and repositories</strong>
+        <h3>Project websites and repositories</h3>
         {otherProjects
           .filter(
             ([, url]) => !visible.some((p) => p.productLink?.href === url),

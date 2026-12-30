@@ -1,3 +1,4 @@
+import { heroLine } from '../app/site-metadata'
 import Envelope from './Envelope'
 
 export default function Hero() {
@@ -6,7 +7,7 @@ export default function Hero() {
       <div className="wrap">
         <h1>Divyang Chauhan</h1>
         <div className="role">Principal Software Engineer</div>
-        <p>I build backend systems, cloud infrastructure and desktop tools.</p>
+        <p>{heroLine}</p>
         <div className="actions">
           <a className="action primary" href="#work">
             View the work <span aria-hidden="true">↓</span>

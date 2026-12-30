@@ -68,8 +68,12 @@ test('work filters narrow the card list by tag', async ({ page }) => {
     'Security',
     'AI',
     'Desktop',
+    'All',
   ])
+  const count = page.locator('#work').getByRole('status')
+  await expect(count).toHaveText('Selected projects, 4 of 8 case studies')
   await page.getByRole('button', { name: 'Desktop' }).click()
+  await expect(count).toHaveText('Desktop projects, 3 of 8 case studies')
   await expect(cardTitles(page)).toHaveText([
     'Shruti',
     'Mushak',
@@ -93,13 +97,65 @@ test('work filters narrow the card list by tag', async ({ page }) => {
     ).toHaveAccessibleName(`GitHub, ${name}`)
   }
 
+  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(count).toHaveText('All projects, 8 of 8 case studies')
+  await expect(cardTitles(page)).toHaveText([
+    'Assure',
+    'Shruti',
+    'Mushak',
+    'Cooperative Ledger',
+    'Pramana',
+    'DiffVouch',
+    'Tarpan',
+    'Tigress',
+  ])
+  await projectCard(page, 'Tarpan').getByRole('button').click()
+  await expect(
+    page.getByRole('region', { name: 'Tarpan case study' }),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: 'Back to filters' }).press('Enter')
+  await page.keyboard.press('Tab')
   const selectedButton = page.getByRole('button', {
     name: 'Selected',
     exact: true,
   })
+  await expect(selectedButton).toBeFocused()
   await selectedButton.click()
+  await expect(page.locator('.bp-case')).toHaveCount(0)
   await expect(selectedButton).toHaveAttribute('aria-pressed', 'true')
   await expect(cardTitles(page)).toHaveCount(4)
+})
+
+test('narrow project filters leave room for keyboard focus and touch', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.bp-navlinks [href="#work"]').click()
+  const filters = page.getByRole('group', { name: 'Project categories' })
+  for (const button of await filters.getByRole('button').all()) {
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
+    const bounds = await button.boundingBox()
+    expect(bounds.width).toBeGreaterThanOrEqual(44)
+    expect(bounds.height).toBeGreaterThanOrEqual(44)
+    await page.keyboard.press('Enter')
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(button).toBeInViewport({ ratio: 1 })
+  }
+  await expect(cards(page)).toHaveCount(8)
+  const changeCategory = page
+    .locator('.project-grid')
+    .getByRole('link', { name: 'Back to filters' })
+  await changeCategory.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(filters.getByRole('button', { name: 'Selected' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(changeCategory).toHaveCount(0)
+  await expect(cards(page)).toHaveCount(4)
 })
 
 test('case studies expand one at a time', async ({ page }) => {
@@ -134,11 +190,11 @@ test('case studies expand one at a time', async ({ page }) => {
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('Native stack & real-world bugs')).toBeVisible()
+  await expect(page.getByText('The microphone bug')).toBeVisible()
 
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('Native stack & real-world bugs')).toHaveCount(0)
+  await expect(page.getByText('The microphone bug')).toHaveCount(0)
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -158,6 +214,9 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
       exact: true,
     }),
   ).toBeVisible()
+  await expect(page.locator('#top p')).toHaveText(
+    'I build software with a focus on security and AI.',
+  )
 
   await page.getByRole('link', { name: 'View the work' }).click()
   await expect(page).toHaveURL(/#work$/)
@@ -228,7 +287,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Divyang Chauhan, Principal Software Engineer. I build software, from backend systems and cloud infrastructure to everyday desktop tools.',
+    'Divyang Chauhan, Principal Software Engineer. I build software with a focus on security and AI.',
   )
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
@@ -260,7 +319,7 @@ test('icons, manifest, and crawler files are served and consistent', async ({
     '/robots.txt',
     '/sitemap.xml',
     '/indexnow-key.txt',
-    '/og-image-2026-12.png',
+    '/og-image-2026-12-30.png',
     '/assets/Divyang-Chauhan-Resume.pdf',
   ]
 
@@ -346,14 +405,14 @@ test('each route serves its own metadata in the raw HTML', async ({
     ['resume', resume],
   ]) {
     expect(route.meta['og:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-image-2026-12-30.png',
     )
     expect(route.meta['og:image:width'], name).toBe('1200')
     expect(route.meta['og:image:height'], name).toBe('630')
     expect(route.meta['og:site_name'], name).toBe('Divyang Chauhan')
     expect(route.meta['twitter:card'], name).toBe('summary_large_image')
     expect(route.meta['twitter:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-image-2026-12-30.png',
     )
   }
 
@@ -406,7 +465,7 @@ test('the social card matches the dimensions its meta tags declare', async ({
 }) => {
   await loadPortfolio(page)
 
-  const response = await page.request.get('/og-image-2026-12.png')
+  const response = await page.request.get('/og-image-2026-12-30.png')
   expect(response.headers()['content-type']).toBe('image/png')
 
   // Width and height live in the PNG's IHDR chunk, bytes 16-23.
@@ -466,6 +525,30 @@ for (const viewport of [
     }
   })
 }
+
+test('mobile navigation keeps the links visible and restores the brand on keyboard focus', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await loadPortfolio(page)
+  const brand = page.locator('.brand')
+  const projects = page.locator('.bp-navlinks a[href="#work"]')
+  await expect(brand).toBeInViewport()
+  await projects.click()
+  await expect(brand).not.toBeInViewport()
+  await expect(projects).toBeInViewport({ ratio: 1 })
+  await projects.click()
+  await expect(projects).toHaveAttribute('aria-current', 'location')
+  await projects.focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(brand).toBeFocused()
+  await expect(brand).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#top h1')).toBeInViewport()
+  await page.locator('.footer-line a').click()
+  await expect(brand).toBeInViewport({ ratio: 1 })
+})
 
 test('navigation tracks scrolling and distinguishes links that land at the bottom', async ({
   page,
@@ -545,30 +628,26 @@ test('résumé route renders, links back, and strips chrome for print', async ({
 
   // Check the HTML résumé content independently of the maintained PDF.
   const sheet = page.locator('.bp-sheet')
-  // The screen sheet and browser print output must both stay on one custom-size page.
+  // Screen text can reflow independently of the single printed page.
+  await page.evaluate(() => document.fonts.ready)
+  await expect(sheet.locator('li').first()).toHaveCSS('font-size', '16px')
   const sheetBounds = await sheet.boundingBox()
   expect(sheetBounds.width).toBeCloseTo((230 / 25.4) * 96, 0)
-  expect(sheetBounds.height).toBeCloseTo((297 / 25.4) * 96, 0)
-  await page.evaluate(() => document.fonts.ready)
-  const lineCount = (locator) =>
-    locator.evaluate((element) => {
-      const range = document.createRange()
-      range.selectNodeContents(element)
-      return new Set(
-        [...range.getClientRects()].map((rect) => Math.round(rect.top)),
-      ).size
-    })
-  expect(await lineCount(sheet.locator(':scope > p'))).toBe(3)
-  expect(await lineCount(sheet.locator('li').first())).toBe(2)
-  expect(await lineCount(sheet.locator('.bp-resume-skills p').first())).toBe(1)
+  const lastSkill = await sheet
+    .locator('.bp-resume-skills p')
+    .last()
+    .boundingBox()
+  expect(lastSkill.y + lastSkill.height).toBeLessThanOrEqual(
+    sheetBounds.y + sheetBounds.height,
+  )
   await expect(sheet).toContainText(
-    'Principal Software Engineer at NST Cyber with 5+ years of experience building and owning production backend systems, multi-tenant SaaS, cloud infrastructure, and platform migrations,',
+    'Principal Software Engineer at NST Cyber with 5+ years in backend systems, multi-tenant SaaS and cloud infrastructure.',
   )
   await expect(sheet).toContainText(
     'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo',
   )
   await expect(sheet).toContainText(
-    'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients',
+    'Shipped Assure v1 in 3 months. Wrote 80% of the code and onboarded the first 5 enterprise clients.',
   )
   await expect(sheet).not.toContainText('viem')
 
@@ -652,7 +731,10 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   }
 
   const suggestions = page.getByRole('navigation', { name: 'Suggested pages' })
-  await expect(suggestions.getByRole('link')).toHaveCount(3)
+  await expect(suggestions.getByRole('link')).toHaveCount(4)
+  await expect(
+    suggestions.getByRole('link', { name: /Experience/ }),
+  ).toHaveAttribute('href', '/#experience')
   await suggestions.getByRole('link', { name: /Projects/ }).click()
   await expect(page).toHaveURL(/\/#work$/)
   await expect(page.locator('#work')).toHaveCount(1)
@@ -686,6 +768,10 @@ for (const width of [320, 768, 1280]) {
     const first = projectCard(page, 'Assure')
     const last = projectCard(page, 'Tigress')
     await first.locator('button[aria-expanded]').click()
+    const filters = await page.locator('.filters').boundingBox()
+    const nav = await page.locator('.bp-nav').boundingBox()
+    const edge = nav.y + nav.height
+    expect(filters.y >= edge || filters.y + filters.height <= edge).toBe(true)
     const toggle = last.locator('button[aria-expanded]')
     await toggle.click()
     await expect(

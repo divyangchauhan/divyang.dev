@@ -33,8 +33,9 @@ function scrollToHash() {
     // nav — whose height changes when the links wrap, so measure it.
     const targetPaddingTop =
       parseFloat(window.getComputedStyle(target).paddingTop) || 0
-    const navHeight =
-      document.querySelector('.bp-nav')?.getBoundingClientRect().height ?? 0
+    // On phones the wordmark scrolls away before the section links stick.
+    const nav = document.querySelector('.bp-nav')
+    const navHeight = nav.offsetHeight + parseFloat(getComputedStyle(nav).top)
     const top = Math.max(
       targetTop + targetPaddingTop - navHeight - hashSectionTopGap,
       0,
@@ -59,7 +60,7 @@ export default function HashScroll() {
     let current
 
     function markCurrentSection() {
-      const top = nav.offsetHeight
+      const top = nav.getBoundingClientRect().bottom
       // The space above the heading can belong to a child, as it does in Contact.
       const threshold = top + hashSectionTopGap + 1
       let next = sections.findLast(
