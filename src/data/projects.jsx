@@ -65,12 +65,12 @@ export const projects = [
           </p>
           <p>
             Then Horizon Zero Dawn kept minimizing. Shruti was running in the
-            background, and its microphone indicator called SetWindowPos every
-            960 milliseconds to stay on top.
+            background, and its microphone indicator called{' '}
+            <code>SetWindowPos</code> every 960 milliseconds to stay on top.
           </p>
           <p>
-            I set the flag once, skipped redundant updates and used SWP_NOZORDER
-            on resize. The game stayed open.
+            I set the flag once, skipped redundant updates and used{' '}
+            <code>SWP_NOZORDER</code> on resize. The game stayed open.
           </p>
         </>
       ),
@@ -79,7 +79,7 @@ export const projects = [
         'C#, .NET 8, WinUI 3, WASAPI, Silero VAD, whisper.cpp, CrispASR, llama.cpp, OpenVINO, SQLite',
       metrics: [
         ['Inference', 'On-device transcription and editing'],
-        ['Models', 'Native, South Asian and East Asian English'],
+        ['English accents', 'Native, South Asian and East Asian'],
       ],
       link: {
         href: 'https://github.com/divyangchauhan/Shruti',
@@ -259,7 +259,7 @@ export const projects = [
     summary:
       'DiffVouch checks Git changes against a review policy. What happens when the pull request changes that policy?',
     caseStudy: {
-      heading: 'Which rules apply?',
+      heading: 'The base commit sets the rules',
       body: (
         <>
           <p>
@@ -288,7 +288,7 @@ export const projects = [
     name: 'Tarpan',
     tags: ['ai'],
     description:
-      'Claude reads a death certificate. Tarpan fills in letter templates for banks, insurers and public agencies.',
+      'Tarpan helps families notify banks, insurers and public agencies after a death. It drafts letters using details from the death certificate.',
     tech: ['NestJS', 'Python', 'AWS Lambda', 'SQS'],
     productLink: {
       href: 'https://github.com/divyangchauhan/Tarpan',
@@ -315,7 +315,8 @@ export const projects = [
       asideHeading: 'Document processing',
       stack: 'React, NestJS, PostgreSQL, Python, Pydantic, WeasyPrint, AWS',
       metrics: [
-        ['Coverage', '15 templates for 16 institution types'],
+        ['Institution types', '16'],
+        ['Letter templates', '15, with one shared by two types'],
         ['Output', 'PDF letters'],
       ],
     },
@@ -346,7 +347,7 @@ export const projects = [
           </p>
         </>
       ),
-      asideHeading: 'My part of Tigress',
+      asideHeading: 'Ownership & impact',
       stack: 'Python, Django REST Framework, Celery, MySQL',
       metrics: [
         ['Scan time', 'Down 75%'],

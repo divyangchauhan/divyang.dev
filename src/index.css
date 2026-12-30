@@ -250,7 +250,7 @@ button:focus-visible,
   font-family: 'IBM Plex Mono', monospace;
   font-size: 9.5pt;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   line-height: 1.15;
   break-after: avoid;
 }
@@ -457,6 +457,7 @@ button:focus-visible,
   --ink: #15171f;
   --text: #454b5c;
   --rule: #dfe3ef;
+  --control-border: #7983b1;
   --mono: 'IBM Plex Mono', monospace;
 }
 #dc-portfolio {
@@ -521,6 +522,11 @@ button:focus-visible,
   align-items: center;
   min-height: 44px;
 }
+.bp-navlinks a[aria-current] {
+  color: var(--accent);
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
 .bp-nav .skip {
   position: absolute;
   top: 6px;
@@ -547,7 +553,7 @@ a:not(.action, .brand, .nav-contact):hover,
 
 .nav-contact {
   padding: 9px 20px;
-  border: 1px solid #929bc5;
+  border: 1px solid var(--control-border);
   border-radius: 8px;
 }
 .hero {
@@ -615,7 +621,7 @@ a:not(.action, .brand, .nav-contact):hover,
   border-radius: 8px;
   min-height: 48px;
   padding: 0 21px;
-  border: 1px solid #929bc5;
+  border: 1px solid var(--control-border);
   background: white;
   color: var(--ink);
   transition:
@@ -670,7 +676,7 @@ a:not(.action, .brand, .nav-contact):hover,
 }
 .filters button {
   border-radius: 22px;
-  border: 1px solid #c3c9e6;
+  border: 1px solid var(--control-border);
   color: var(--text);
   background: #f3f5fc;
   padding: 8px 14px;
@@ -777,7 +783,8 @@ a:not(.action, .brand, .nav-contact):hover,
   padding: 0;
   color: var(--accent);
 }
-.project button[aria-expanded='true'] svg {
+.project button[aria-expanded='true'] svg,
+.case-close svg {
   transform: rotate(180deg);
 }
 .project-actions a {
@@ -795,6 +802,12 @@ a:not(.action, .brand, .nav-contact):hover,
 }
 .more a {
   font-weight: 400;
+}
+@media (max-width: 920px) {
+  .more strong {
+    width: 100%;
+    margin-bottom: 4px;
+  }
 }
 .bp-case {
   grid-column: 1/-1;
@@ -853,6 +866,10 @@ a:not(.action, .brand, .nav-contact):hover,
   margin: 0 0 14px;
   text-wrap: pretty;
 }
+.bp-prose code {
+  font: 0.9em var(--mono);
+  color: var(--ink);
+}
 .bp-prose p:last-child {
   margin-bottom: 0;
 }
@@ -892,20 +909,18 @@ a:not(.action, .brand, .nav-contact):hover,
   }
 }
 @media (min-width: 721px) and (max-width: 1229px) {
-  .project-grid.three {
-    grid-template-columns: 1fr;
-  }
-  .three .project {
+  .three .project:last-of-type {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 1fr auto;
     column-gap: 26px;
     padding-block: 22px;
   }
-  .three .project p {
+  .three .project:last-of-type p {
     max-width: 65ch;
     margin: 10px 0 16px;
   }
-  .three .project-actions {
+  .three .project:last-of-type .project-actions {
     grid-column: 2;
     grid-row: 1/4;
     flex-direction: column;
@@ -945,10 +960,10 @@ a:not(.action, .brand, .nav-contact):hover,
   .case-stack strong {
     display: block;
     font:
-      600 15px/1.6 'IBM Plex Sans',
+      14px/1.6 'IBM Plex Sans',
       system-ui,
       sans-serif;
-    color: var(--ink);
+    color: var(--text);
   }
   .case-actions {
     grid-column: 1 / -1;
@@ -958,10 +973,10 @@ a:not(.action, .brand, .nav-contact):hover,
 @media (max-width: 900px) {
   .case-facts {
     border-top: 1px solid var(--rule);
-    padding: 20px 0 0;
+    padding-top: 12px;
   }
   .case-facts dl div {
-    padding: 8px 0;
+    padding: 6px 0;
   }
   .case-facts dd {
     font-size: 15px;
@@ -969,8 +984,23 @@ a:not(.action, .brand, .nav-contact):hover,
   .case-facts dt {
     font-size: 13px;
   }
+  .case-stack {
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+  }
   .case-actions {
     padding-top: 8px;
+  }
+}
+@media (min-width: 640px) and (max-width: 900px) {
+  .case-facts dl {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 20px;
+  }
+  .case-facts dl div {
+    padding: 0 0 10px;
   }
 }
 .job,
@@ -1135,7 +1165,6 @@ a:not(.action, .brand, .nav-contact):hover,
 @media (max-width: 720px) {
   .nav-inner {
     flex-direction: column;
-    padding: 2px 0;
     gap: 0;
   }
   .brand {
@@ -1151,10 +1180,9 @@ a:not(.action, .brand, .nav-contact):hover,
     width: 100%;
     font-size: clamp(13px, 3.75vw, 15px);
   }
-  .bp-nav .nav-contact {
+  .nav-contact {
     border: none;
     padding: 0;
-    color: var(--accent);
   }
   .hero .wrap {
     padding: 26px 0 calc(46vw + 28px);
@@ -1209,7 +1237,7 @@ a:not(.action, .brand, .nav-contact):hover,
     gap: 16px;
   }
   .filters {
-    gap: 5px;
+    gap: 8px;
   }
   .filters button {
     font-size: 13px;
@@ -1219,15 +1247,12 @@ a:not(.action, .brand, .nav-contact):hover,
     padding: 20px 18px 8px;
   }
   .bp-case {
-    padding: 22px 18px 12px;
+    margin-top: -10px;
+    padding: 20px 18px 12px;
     gap: 16px;
   }
   .more {
     gap: 0 18px;
-  }
-  .more strong {
-    width: 100%;
-    margin-bottom: 6px;
   }
   .skills-grid {
     gap: 24px;

@@ -12,6 +12,20 @@ const otherProjects = [
   ['Agent Skills', 'https://github.com/divyangchauhan/dstack'],
 ]
 
+function StudyChevron() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  )
+}
+
 function ProjectCard({ project, open, onToggle, toggle }) {
   const destination = project.productLink?.label ?? 'Microsoft Store'
   return (
@@ -36,15 +50,7 @@ function ProjectCard({ project, open, onToggle, toggle }) {
           aria-label={`${open ? 'Close' : 'Read'} case study for ${project.name}`}
         >
           {open ? 'Close' : 'Read case study'}
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="2" />
-          </svg>
+          <StudyChevron />
         </button>
         {(project.storeUrl || project.productLink) && (
           <a
@@ -61,11 +67,10 @@ function ProjectCard({ project, open, onToggle, toggle }) {
 
 function CaseStudy({ project, close }) {
   const study = project.caseStudy
-  const repository =
-    study.link?.href ??
-    (project.productLink?.href.startsWith('https://github.com/')
-      ? project.productLink.href
-      : null)
+  const link = study.link ?? project.productLink
+  const label = link?.href.startsWith('https://github.com/')
+    ? 'View on GitHub'
+    : link?.label
 
   return (
     <section
@@ -110,11 +115,11 @@ function CaseStudy({ project, close }) {
           <span>
             Close<span className="case-detail"> case study</span>
           </span>
-          <span aria-hidden="true">↑</span>
+          <StudyChevron />
         </button>
-        {repository && (
-          <a href={repository} aria-label={`View on GitHub, ${project.name}`}>
-            View on GitHub <span aria-hidden="true">↗</span>
+        {link && (
+          <a href={link.href} aria-label={`${label}, ${project.name}`}>
+            {label} <span aria-hidden="true">↗</span>
           </a>
         )}
       </div>

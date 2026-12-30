@@ -467,6 +467,27 @@ for (const viewport of [
   })
 }
 
+test('navigation tracks scrolling and distinguishes links that land at the bottom', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 1200 })
+  await loadPortfolio(page)
+  const current = page.locator('.bp-navlinks [aria-current="location"]')
+  await expect(current).toHaveCount(0)
+
+  for (const hash of ['#work', '#skills', '#contact', '#skills']) {
+    await page.locator(`.bp-navlinks a[href="${hash}"]`).click()
+    await expect(current).toHaveAttribute('href', hash)
+  }
+  await page
+    .locator('#experience')
+    .evaluate((element) => element.scrollIntoView())
+  await expect(current).toHaveAttribute('href', '#experience')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(current).toHaveCount(0)
+})
+
 for (const id of ['work', 'experience', 'skills']) {
   test(`browser Back from the résumé restores #${id} below the nav`, async ({
     page,
@@ -483,6 +504,10 @@ for (const id of ['work', 'experience', 'skills']) {
     await expect(page.locator('.bp-sheet')).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(`/#${id}`)
+    await expect(page.locator('.bp-navlinks [aria-current]')).toHaveAttribute(
+      'href',
+      `#${id}`,
+    )
     await expect(heading).toBeInViewport()
     await expect(async () => {
       const gap = await heading.evaluate(
