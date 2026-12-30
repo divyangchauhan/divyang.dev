@@ -13,26 +13,24 @@ export const projects = [
       label: 'NST Platform',
     },
     summary:
-      'Each bank needed its own data storage. Each reseller wanted its own branding. I led a team of 9 at NST Cyber to rebuild Assure around both requirements.',
+      'Each bank needed separate storage. Each reseller wanted its own branding. I led a team of 9 at NST Cyber to deliver both.',
     caseStudy: {
       heading: 'How we separated bank data',
       body: (
         <>
           <p>
-            I wrote about 70% of the backend in TypeScript and NestJS on AWS. I
-            designed the MongoDB schema and managed the infrastructure with
-            Terraform.
+            I designed the MongoDB schema and wrote about 70% of the backend. We
+            isolated each tenant&apos;s data and used CASL.js to check access at
+            the supertenant, tenant and project levels.
           </p>
           <p>
-            We separated data by tenant and checked permissions at the
-            supertenant, tenant and project levels with CASL.js. One frontend
-            deployment could serve every reseller under its own brand.
+            A single Angular deployment served every reseller under its own
+            brand. Kafka triggered Lambda functions to turn raw scans into
+            vulnerability reports and asset inventories.
           </p>
           <p>
-            Kafka triggered Lambda functions that turned raw scans into
-            vulnerability reports and asset inventories. With Terraform,
-            deployments took 10 to 15 minutes. The Cypress regression suite took
-            less than half an hour.
+            I managed AWS deployments with Terraform. Our Cypress regression
+            suite ran in under half an hour.
           </p>
         </>
       ),
@@ -55,25 +53,24 @@ export const projects = [
     tech: ['C#', '.NET 8', 'whisper.cpp', 'llama.cpp'],
     storeUrl: 'https://apps.microsoft.com/detail/9N39R62TTCPS',
     summary:
-      'I liked how Wispr Flow cleaned up my dictation. I wanted that without a subscription, so I built an open source version that runs locally. I use it every day.',
+      'I liked how Wispr Flow cleaned up my dictation. I built an open source alternative that runs locally without a subscription. I use it every day.',
     caseStudy: {
       heading: 'Native stack & real-world bugs',
       body: (
         <>
           <p>
             I chose C# and WinUI 3 to keep memory use down and call Win32
-            directly for hotkeys, focus tracking and text entry. Shruti uses
-            whisper.cpp, OpenVINO and CrispASR for transcription. A local model
-            running in llama.cpp cleans up the text.
+            directly for hotkeys, focus and text entry. A local model in
+            llama.cpp cleans up each transcript.
           </p>
           <p>
-            My strangest bug showed up in Horizon Zero Dawn. The game kept
-            minimizing while Shruti sat in the background.
+            Then Horizon Zero Dawn kept minimizing. Shruti was running in the
+            background, and its microphone indicator called SetWindowPos every
+            960 milliseconds to stay on top.
           </p>
           <p>
-            Every 960 milliseconds the microphone indicator called SetWindowPos
-            to stay on top. I changed it to set that flag once, skip redundant
-            updates and use SWP_NOZORDER when resizing. The game stayed open.
+            I set the flag once, skipped redundant updates and used SWP_NOZORDER
+            on resize. The game stayed open.
           </p>
         </>
       ),
@@ -104,14 +101,14 @@ export const projects = [
       body: (
         <>
           <p>
-            The tray process handles Win32 hooks, keystrokes and HID++ commands.
-            The settings window runs in a separate process so closing it frees
-            both system and GPU memory.
-          </p>
-          <p>
             When I lifted my finger off the wheel, the page sometimes scrolled
             back a few pixels. I traced it to a tiny reverse tick at the end of
             a scroll and filtered it out in the input hook.
+          </p>
+          <p>
+            The tray process handles Win32 hooks, keystrokes and HID++ commands.
+            The settings window runs in a separate process so closing it frees
+            both system and GPU memory.
           </p>
           <p>
             Mushak also clears old button mappings when a mouse connects.

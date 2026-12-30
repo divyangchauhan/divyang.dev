@@ -93,7 +93,7 @@ const experience = [
     ],
   },
   {
-    company: '',
+    company: 'NST Cyber, Remote',
     role: 'Software Engineer',
     dates: 'Mar 2021 – Jan 2023',
     bullets: [
@@ -154,7 +154,7 @@ export default function Resume() {
         <SectionLabel>PROFESSIONAL EXPERIENCE</SectionLabel>
         {experience.map(({ company, role, dates, bullets }) => (
           <div className="bp-resume-entry bp-avoid-break" key={role}>
-            {company && <h3>{company}</h3>}
+            <h3>{company}</h3>
             <div className="bp-resume-row">
               <h4>{role}</h4>
               <span className="bp-resume-date">{dates}</span>

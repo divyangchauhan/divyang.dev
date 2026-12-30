@@ -17,7 +17,7 @@ const jobs = [
     stack: 'TypeScript, NestJS, PostgreSQL, EVM',
     highlights: [
       'I led the split of the API and automation services and moved over 57,000 events between databases with about a minute of downtime.',
-      'I built a service that reads events from 3 blockchains. We could add contracts without a release. At least 23 consumers used that data, including a notification service for over 700 active jurors.',
+      'I built Atlas to read events from 3 blockchains without a release for each new contract. It fed 23+ consumers, including alerts for over 700 active jurors.',
     ],
   },
   {

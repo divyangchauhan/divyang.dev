@@ -1,6 +1,7 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import Envelope from './Envelope'
 
 // Next prerenders the not-found page once, as /_not-found, and serves that one
 // document for every unmatched URL — so the server has no idea which path the
@@ -32,8 +33,28 @@ function useRequestedPath() {
 
 export default function RequestedPath() {
   const path = useRequestedPath()
-  // Only long paths get a scroll container and a keyboard stop.
-  return <span tabIndex={path.length > 120 ? 0 : undefined}>{path}</span>
+  const pathRef = useRef(null)
+  const [scrollable, setScrollable] = useState(false)
+
+  useEffect(() => {
+    const element = pathRef.current
+    const observer = new ResizeObserver(() => {
+      setScrollable(element.scrollHeight > element.clientHeight)
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [path])
+
+  return (
+    <span
+      ref={pathRef}
+      role={scrollable ? 'region' : undefined}
+      aria-label={scrollable ? 'Requested path' : undefined}
+      tabIndex={scrollable ? 0 : undefined}
+    >
+      {path}
+    </span>
+  )
 }
 
 export function ReportLink() {
@@ -44,7 +65,7 @@ export function ReportLink() {
       className="action"
       href={`mailto:divyang@divyang.dev?subject=Broken%20link%20on%20divyang.dev&body=${encodeURIComponent(path)}`}
     >
-      Report by email
+      <Envelope /> Report by email
     </a>
   )
 }

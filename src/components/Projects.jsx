@@ -74,7 +74,10 @@ function CaseStudy({ project, close }) {
       aria-label={`${project.name} case study`}
     >
       <div className="case-intro">
-        <h3>{project.name}</h3>
+        <h3>
+          <ProjectIcon id={project.id} />
+          {project.name}
+        </h3>
         <p>{project.summary}</p>
       </div>
       <div className="case-facts">
@@ -104,7 +107,9 @@ function CaseStudy({ project, close }) {
           type="button"
           onClick={close}
         >
-          Close <span className="case-detail">case study</span>{' '}
+          <span>
+            Close<span className="case-detail"> case study</span>
+          </span>
           <span aria-hidden="true">↑</span>
         </button>
         {repository && (
@@ -213,7 +218,7 @@ export default function Projects() {
         {cards}
       </div>
       <div className="more">
-        <strong>More project links</strong>
+        <strong>More projects across categories</strong>
         {otherProjects
           .filter(
             ([, url]) => !visible.some((p) => p.productLink?.href === url),
