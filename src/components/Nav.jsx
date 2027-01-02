@@ -1,4 +1,4 @@
-export default function Nav({ hashBase = '' }) {
+export default function Nav({ hashBase = '', inBlog = false }) {
   return (
     <nav className="bp-nav" aria-label="Main">
       <a className="skip" href="#main">
@@ -28,6 +28,12 @@ export default function Nav({ hashBase = '' }) {
         </a>
         <div className="bp-navlinks">
           <a href={`${hashBase}#work`}>projects</a>
+          <a
+            href={hashBase ? '/blog' : '#blog'}
+            aria-current={inBlog ? 'location' : undefined}
+          >
+            Blog
+          </a>
           <a href={`${hashBase}#experience`}>experience</a>
           <a href={`${hashBase}#skills`}>skills</a>
           <a href="/resume">Résumé</a>

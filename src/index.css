@@ -520,7 +520,8 @@ button:focus-visible,
   --control-border: #7983b1;
   --mono: 'IBM Plex Mono', monospace;
 }
-#dc-portfolio {
+#dc-portfolio,
+.post-page {
   color: var(--ink);
   background: #fff;
 }
@@ -715,7 +716,8 @@ a:not(.action, .brand, .nav-contact):hover,
 .section + .section {
   border-top: 1px solid var(--rule);
 }
-#dc-portfolio h2 {
+#dc-portfolio h2,
+.post-page #contact h2 {
   margin: 0;
   font-size: clamp(30px, 3vw, 40px);
   line-height: 1.15;
@@ -1003,6 +1005,10 @@ a:not(.action, .brand, .nav-contact):hover,
   background: #e9edfa;
   padding: 1px 4px;
   border-radius: 4px;
+}
+.bp-prose a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 .bp-prose p:last-child {
   margin-bottom: 0;
@@ -1351,6 +1357,7 @@ a:not(.action, .brand, .nav-contact):hover,
 @media (max-width: 720px) {
   /* Let the wordmark scroll away, keeping the section links in reach. */
   #dc-portfolio,
+  .post-page,
   .missing-page {
     --brand-height: 44px;
   }
@@ -1380,10 +1387,10 @@ a:not(.action, .brand, .nav-contact):hover,
     height: 26px;
   }
   .bp-navlinks {
-    gap: 0 8px;
+    gap: 0;
     justify-content: space-between;
     width: 100%;
-    font-size: clamp(13px, 4vw, 15px);
+    font-size: clamp(13px, 3.7vw, 15px);
   }
   .bp-navlinks a {
     min-width: 44px;
@@ -1532,6 +1539,15 @@ a:not(.action, .brand, .nav-contact):hover,
   }
 }
 @media (max-width: 399px) {
+  .nav-inner {
+    width: 96%;
+  }
+  .bp-navlinks {
+    letter-spacing: -0.025em;
+  }
+  .bp-navlinks .nav-contact {
+    margin-left: 6px;
+  }
   .filters {
     width: 100%;
     gap: 9px;

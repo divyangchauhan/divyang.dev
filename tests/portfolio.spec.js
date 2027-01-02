@@ -300,6 +300,65 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   )
 })
 
+test('the Shruti post links from the blog and the case study and keeps the benchmark in scope', async ({
+  page,
+}) => {
+  const path = '/blog/shruti-latency'
+  const title = "How I cut Shruti's wait after dictation by 95%"
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  await projectCard(page, 'Shruti').getByRole('button').click()
+  await expect(
+    page
+      .getByRole('region', { name: 'Shruti case study' })
+      .getByRole('link', { name: title }),
+  ).toHaveAttribute('href', path)
+  await page.locator('#blog').getByRole('link', { name: title }).click()
+  await expect(page).toHaveURL(path)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+  await expect(page.locator('pre code')).toHaveText(
+    '// Replay 32 ms blocks after Stop.',
+  )
+  await expect(
+    page.getByRole('link', { name: 'Shruti', exact: true }),
+  ).toHaveAttribute('href', 'https://github.com/divyangchauhan/Shruti')
+  await expect(
+    page.getByRole('link', { name: /speech sample/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/ggml-org/whisper.cpp/blob/5ed76e9a079962f1c85cfce44edd325c27ef1f97/samples/jfk.wav',
+  )
+  const article = page.getByRole('article')
+  await expect(article).toContainText('the same Intel Core Ultra 9 285H CPU')
+  await expect(article).toContainText(
+    'The 95% figure is for the 11-second clip on this machine.',
+  )
+  const chart = page.getByRole('figure')
+  await expect(chart).toContainText('5 runs')
+  await expect(chart).toContainText('3 runs')
+  await expect(chart.locator('.latency-row strong')).toHaveText([
+    '1,576 ms',
+    '81 ms',
+    '5,148 ms',
+    '179 ms',
+  ])
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const bars = await chart
+      .locator('.latency-track span')
+      .evaluateAll((elements) =>
+        elements.map((bar) => bar.getBoundingClientRect().width),
+      )
+    for (const [i, ms] of [1576, 81, 5148, 179].entries()) {
+      expect(bars[i] / bars[2]).toBeCloseTo(ms / 5148, 3)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
+})
+
 test('icons, manifest, and crawler files are served and consistent', async ({
   page,
 }) => {
@@ -351,6 +410,9 @@ test('icons, manifest, and crawler files are served and consistent', async ({
   const sitemap = await (await page.request.get('/sitemap.xml')).text()
   expect(sitemap).toContain('<loc>https://www.divyang.dev</loc>')
   expect(sitemap).toContain('<loc>https://www.divyang.dev/resume</loc>')
+  expect(sitemap).toContain(
+    '<loc>https://www.divyang.dev/blog/shruti-latency</loc>',
+  )
   expect(sitemap).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/)
 
   const robots = await (await page.request.get('/robots.txt')).text()
@@ -383,6 +445,8 @@ test('each route serves its own metadata in the raw HTML', async ({
 
   const home = await head('/')
   const resume = await head('/resume')
+  const blog = await head('/blog')
+  const post = await head('/blog/shruti-latency')
 
   expect(home.title).toBe('Divyang Chauhan — Principal Software Engineer')
   expect(home.canonical).toBe('https://www.divyang.dev')
@@ -397,12 +461,23 @@ test('each route serves its own metadata in the raw HTML', async ({
   expect(resume.meta['og:title']).toBe('Résumé — Divyang Chauhan')
   expect(resume.meta['og:description']).not.toBe(home.meta['og:description'])
 
+  expect(blog.title).toBe('Blog — Divyang Chauhan')
+  expect(blog.canonical).toBe('https://www.divyang.dev/blog')
+  expect(blog.meta['og:url']).toBe(blog.canonical)
+  expect(post.title).toContain('How I cut Shruti')
+  expect(post.canonical).toBe('https://www.divyang.dev/blog/shruti-latency')
+  expect(post.meta['og:url']).toBe(post.canonical)
+  expect(post.meta['og:type']).toBe('article')
+  expect(post.meta['og:description']).toContain('11-second clip')
+
   // Next merges metadata shallowly, so a page that declares its own openGraph
   // or twitter object silently drops the site-wide card image unless it spreads
-  // it back in. Both routes must still carry a full large-summary card.
+  // it back in. Every route must still carry a full large-summary card.
   for (const [name, route] of [
     ['home', home],
     ['resume', resume],
+    ['blog', blog],
+    ['post', post],
   ]) {
     expect(route.meta['og:image'], name).toBe(
       'https://www.divyang.dev/og-image-2026-12-30.png',
@@ -501,6 +576,7 @@ for (const viewport of [
 
     for (const [label, id] of [
       ['projects', 'work'],
+      ['Blog', 'blog'],
       ['experience', 'experience'],
       ['skills', 'skills'],
     ]) {
@@ -558,6 +634,10 @@ test('navigation tracks scrolling and distinguishes links that land at the botto
   await loadPortfolio(page)
   const current = page.locator('.bp-navlinks [aria-current="location"]')
   await expect(current).toHaveCount(0)
+  await page.locator('.bp-navlinks a[href="#work"]').click()
+  await expect(current).toHaveAttribute('href', '#work')
+  await page.locator('#blog').evaluate((section) => section.scrollIntoView())
+  await expect(current).toHaveAttribute('href', '#blog')
 
   for (const hash of ['#work', '#skills', '#contact', '#skills']) {
     await page.locator(`.bp-navlinks a[href="${hash}"]`).click()
@@ -579,7 +659,7 @@ test('navigation tracks scrolling and distinguishes links that land at the botto
   await expect(current).toHaveAttribute('href', '#contact')
 })
 
-for (const id of ['work', 'experience', 'skills']) {
+for (const id of ['work', 'blog', 'experience', 'skills']) {
   test(`browser Back from the résumé restores #${id} below the nav`, async ({
     page,
   }) => {

@@ -12,4 +12,18 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.divyang.dev/blog</loc>
+  </url>
+  <url>
+    <loc>https://www.divyang.dev/blog/shruti-latency</loc>
+  </url>
+  <url>
+    <loc>https://www.divyang.dev/blog/the-test-my-coding-agent-missed</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.divyang.dev/blog/why-one-logout-broke-two-apps</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
 </urlset>

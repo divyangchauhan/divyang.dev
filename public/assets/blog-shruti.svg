@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200" viewBox="0 0 340 200" fill="none">
+  <defs>
+    <linearGradient id="mint" x2="1" y2="1">
+      <stop stop-color="#edfdf9"/><stop offset="1" stop-color="#97e8d7"/>
+    </linearGradient>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#17857c" opacity=".32"/>
+    </pattern>
+    <path id="wave" d="M14 96v8m10-18v28m10-40v52m10-69v86m10-57v28m10-40v52m10-33v14m10-23v32m10-20v8"/>
+  </defs>
+  <path fill="url(#mint)" d="M0 0h340v200H0z"/>
+  <path fill="url(#dots)" d="M0 0h340v200H0z"/>
+  <g stroke="#11867e" stroke-width="1.3" opacity=".6">
+    <circle cx="170" cy="100" r="83" stroke-dasharray="3 5"/>
+    <path d="M0 100h340M170 0v200" stroke-dasharray="4 4"/>
+  </g>
+  <g stroke="#0f756c" stroke-linecap="round" stroke-width="5">
+    <use href="#wave"/><use href="#wave" transform="translate(340 0) scale(-1 1)"/>
+  </g>
+  <circle cx="170" cy="100" r="67" fill="#0b635d" stroke="#084844" stroke-width="2"/>
+  <rect x="152" y="54" width="36" height="61" rx="18" fill="white"/>
+  <g stroke="#88f5dc" stroke-width="6" stroke-linecap="round">
+    <path d="M138 94v3a32 32 0 0 0 64 0v-3m-32 35v16m-16 0h32"/>
+  </g>
+  <path stroke="#0b635d" stroke-width="3.5" stroke-linecap="round" d="M152 76h7m-7 9h7m22-9h7m-7 9h7"/>
+</svg>

@@ -1,3 +1,5 @@
+import { shrutiPost } from './posts'
+
 // Selected products appear first. `tags` drive
 // the filter chips; `caseStudy` is what the "Read case study" toggle reveals.
 export const projects = [
@@ -69,6 +71,11 @@ export const projects = [
             C# and WinUI&nbsp;3 let me keep memory use low and call Win32
             directly for hotkeys, focus and text entry. A local model in
             llama.cpp cleans up each transcript.
+          </p>
+          <p>
+            <a href={`/blog/${shrutiPost.slug}`}>
+              {shrutiPost.title} <span aria-hidden="true">→</span>
+            </a>
           </p>
         </>
       ),
