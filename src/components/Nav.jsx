@@ -1,6 +1,9 @@
-export default function Nav({ hashBase = '' }) {
+export default function Nav({ hashBase = '', inBlog = false }) {
   return (
-    <nav className="bp-nav">
+    <nav className="bp-nav" aria-label="Main">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <div className="wrap nav-inner">
         <a href={`${hashBase}#top`} className="brand">
           <svg
@@ -25,11 +28,15 @@ export default function Nav({ hashBase = '' }) {
         </a>
         <div className="bp-navlinks">
           <a href={`${hashBase}#work`}>projects</a>
+          <a
+            href={hashBase ? '/blog' : '#blog'}
+            aria-current={inBlog ? 'location' : undefined}
+          >
+            Blog
+          </a>
           <a href={`${hashBase}#experience`}>experience</a>
           <a href={`${hashBase}#skills`}>skills</a>
-          <a href="/resume">
-            resume <span aria-hidden="true">↗</span>
-          </a>
+          <a href="/resume">Résumé</a>
           <a className="nav-contact" href={`${hashBase}#contact`}>
             contact
           </a>

@@ -1,6 +1,6 @@
 // Run pnpm og after changing the hero or the social image URL.
 import { readFileSync } from 'node:fs'
-import { openGraphImages } from '../src/app/site-metadata.js'
+import { heroLine, openGraphImages } from '../src/app/site-metadata.js'
 import { createRequire } from 'node:module'
 import { chromium } from '@playwright/test'
 import { color } from '../src/theme.js'
@@ -69,7 +69,7 @@ p{margin-top:32px;max-width:545px;font-size:29px;line-height:1.42;color:${color.
           </svg>divyang.dev</header>
 <h1>Divyang Chauhan</h1>
 <h2>Principal Software Engineer</h2>
-<p>I build software, from backend systems and cloud infrastructure to everyday desktop tools.</p>`
+<p>${heroLine}</p>`
 
 const browser = await chromium.launch()
 try {

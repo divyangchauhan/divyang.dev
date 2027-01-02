@@ -4,6 +4,7 @@ import Projects from '../components/Projects'
 import Experience from '../components/Experience'
 import Skills from '../components/Skills'
 import Contact from '../components/Contact'
+import Blog from '../components/Blog'
 import HashScroll from './hash-scroll'
 import {
   openGraphImages,
@@ -62,12 +63,13 @@ export default function Home() {
       <HashScroll />
       <Nav />
       <Hero />
-      <main>
+      <main id="main">
         <Projects />
+        <Blog />
         <Experience />
         <Skills />
-        <Contact />
       </main>
+      <Contact />
     </div>
   )
 }

@@ -1,0 +1,89 @@
+.title {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 60px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.entry + .entry {
+  border-top: 1px solid var(--rule);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(155px, 17vw, 220px) 1fr auto;
+  gap: clamp(18px, 3vw, 38px);
+  align-items: center;
+  color: var(--ink);
+}
+.row a {
+  color: inherit;
+}
+/* Make the full row clickable, with only the title as the link text. */
+.row a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.entry img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.meta time {
+  color: var(--text);
+  font-weight: 400;
+}
+.entry :is(h2, h3) {
+  margin: 6px 0 8px;
+  font-size: clamp(22px, 2.2vw, 29px);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.entry p {
+  margin: 0;
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.row > span {
+  font-size: 26px;
+  color: var(--accent);
+}
+.row a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (max-width: 850px) {
+  .row {
+    grid-template-columns: 145px 1fr;
+  }
+  .row > span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .entry img {
+    aspect-ratio: 2.1;
+    object-fit: cover;
+  }
+  .entry :is(h2, h3) {
+    color: var(--accent);
+  }
+}

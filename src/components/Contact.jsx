@@ -1,3 +1,5 @@
+import Envelope from './Envelope'
+
 const links = [
   {
     label: 'GitHub',
@@ -25,22 +27,25 @@ export default function Contact() {
               reach me.
             </p>
             <a className="action primary" href="mailto:divyang@divyang.dev">
-              divyang@divyang.dev →
+              <Envelope /> divyang@divyang.dev
             </a>
           </div>
           <div className="social">
             <a href="/resume">
-              Résumé <span>↗</span>
+              Résumé <span aria-hidden="true">→</span>
             </a>
             {links.map((link) => (
               <a key={link.label} href={link.href}>
-                {link.label} <span>↗</span>
+                {link.label} <span aria-hidden="true">↗</span>
               </a>
             ))}
           </div>
         </div>
         <div className="footer-line">
-          © 2026 Divyang Chauhan <a href="#top">Back to top ↑</a>
+          © 2026 Divyang Chauhan{' '}
+          <a href="#top">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
         </div>
       </div>
     </footer>

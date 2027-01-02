@@ -38,9 +38,9 @@ for (const viewport of viewports) {
     // source of horizontal overflow on narrow screens.
     await page.getByRole('button', { name: 'Desktop', exact: true }).click()
     await projectCard(page, 'Cooperative Ledger')
-      .getByRole('button', { name: 'Read case study →' })
+      .getByRole('button', { name: 'Read case study for Cooperative Ledger' })
       .click()
-    await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toBeVisible()
+    await expect(page.getByText('Designing for zero hosting')).toBeVisible()
 
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -68,8 +68,12 @@ test('work filters narrow the card list by tag', async ({ page }) => {
     'Security',
     'AI',
     'Desktop',
+    'All',
   ])
+  const count = page.locator('#work').getByRole('status')
+  await expect(count).toHaveText('Selected projects, 4 of 8 case studies')
   await page.getByRole('button', { name: 'Desktop' }).click()
+  await expect(count).toHaveText('Desktop projects, 3 of 8 case studies')
   await expect(cardTitles(page)).toHaveText([
     'Shruti',
     'Mushak',
@@ -87,13 +91,71 @@ test('work filters narrow the card list by tag', async ({ page }) => {
     'Tarpan',
   ])
 
+  for (const name of ['Pramana', 'DiffVouch', 'Tarpan']) {
+    await expect(
+      projectCard(page, name).getByRole('link'),
+    ).toHaveAccessibleName(`GitHub, ${name}`)
+  }
+
+  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(count).toHaveText('All projects, 8 of 8 case studies')
+  await expect(cardTitles(page)).toHaveText([
+    'Assure',
+    'Shruti',
+    'Mushak',
+    'Cooperative Ledger',
+    'Pramana',
+    'DiffVouch',
+    'Tarpan',
+    'Tigress',
+  ])
+  await projectCard(page, 'Tarpan').getByRole('button').click()
+  await expect(
+    page.getByRole('region', { name: 'Tarpan case study' }),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: 'Back to filters' }).press('Enter')
+  await page.keyboard.press('Tab')
   const selectedButton = page.getByRole('button', {
     name: 'Selected',
     exact: true,
   })
+  await expect(selectedButton).toBeFocused()
   await selectedButton.click()
+  await expect(page.locator('.bp-case')).toHaveCount(0)
   await expect(selectedButton).toHaveAttribute('aria-pressed', 'true')
   await expect(cardTitles(page)).toHaveCount(4)
+})
+
+test('narrow project filters leave room for keyboard focus and touch', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.bp-navlinks [href="#work"]').click()
+  const filters = page.getByRole('group', { name: 'Project categories' })
+  for (const button of await filters.getByRole('button').all()) {
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
+    const bounds = await button.boundingBox()
+    expect(bounds.width).toBeGreaterThanOrEqual(44)
+    expect(bounds.height).toBeGreaterThanOrEqual(44)
+    await page.keyboard.press('Enter')
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(button).toBeInViewport({ ratio: 1 })
+  }
+  await expect(cards(page)).toHaveCount(8)
+  const changeCategory = page
+    .locator('.project-grid')
+    .getByRole('link', { name: 'Back to filters' })
+  await changeCategory.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(filters.getByRole('button', { name: 'Selected' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(changeCategory).toHaveCount(0)
+  await expect(cards(page)).toHaveCount(4)
 })
 
 test('case studies expand one at a time', async ({ page }) => {
@@ -103,27 +165,36 @@ test('case studies expand one at a time', async ({ page }) => {
   await page.getByRole('button', { name: 'Desktop', exact: true }).click()
   const ledger = projectCard(page, 'Cooperative Ledger')
   const assure = projectCard(page, 'Shruti')
-  const ledgerToggle = ledger.getByRole('button')
-  const assureToggle = assure.getByRole('button')
+  const ledgerToggle = ledger.locator('button[aria-expanded]')
+  const assureToggle = assure.locator('button[aria-expanded]')
 
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('DESIGNING FOR ZERO HOSTING')).toHaveCount(0)
+  await expect(page.getByText('Designing for zero hosting')).toHaveCount(0)
 
   await ledgerToggle.click()
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'true')
-  await expect(ledgerToggle).toHaveText('Close ×')
-  await expect(ledger.getByText('STACK & FACTS')).toBeVisible()
-  await expect(ledger.getByText('Hosting cost', { exact: true })).toBeVisible()
+  await expect(ledgerToggle).toHaveAccessibleName(
+    'Close case study for Cooperative Ledger',
+  )
+  const study = page.getByRole('region', {
+    name: 'Cooperative Ledger case study',
+  })
+  await expect(study.getByText('STACK & FACTS')).toBeVisible()
+  await expect(study.getByText('Hosting cost', { exact: true })).toBeVisible()
+
+  // Re-selecting the active category leaves the reader in the current study.
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+  await expect(study).toBeVisible()
 
   // Opening another card closes the first.
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'true')
   await expect(ledgerToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('NATIVE STACK & REAL-WORLD BUGS')).toBeVisible()
+  await expect(page.getByText('The microphone bug')).toBeVisible()
 
   await assureToggle.click()
   await expect(assureToggle).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByText('NATIVE STACK & REAL-WORLD BUGS')).toHaveCount(0)
+  await expect(page.getByText('The microphone bug')).toHaveCount(0)
 })
 
 test('copy, anchors, outbound links, and metadata are correct', async ({
@@ -143,8 +214,11 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
       exact: true,
     }),
   ).toBeVisible()
+  await expect(page.locator('#top p')).toHaveText(
+    'I build software with a focus on security and AI.',
+  )
 
-  await page.getByRole('link', { name: 'View the work →' }).click()
+  await page.getByRole('link', { name: 'View the work' }).click()
   await expect(page).toHaveURL(/#work$/)
   await expect(page.locator('#work')).toBeInViewport()
 
@@ -152,7 +226,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
   await projectCard(page, 'Cooperative Ledger').getByRole('button').click()
   await expect(
     page.getByRole('link', {
-      name: /github\.com\/divyangchauhan\/cooperative-ledger/,
+      name: 'View on GitHub, Cooperative Ledger',
     }),
   ).toHaveAttribute(
     'href',
@@ -166,14 +240,14 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(
     projectCard(page, 'Cooperative Ledger').getByRole('link', {
-      name: 'Available on Microsoft Store →',
+      name: 'Microsoft Store, Cooperative Ledger',
     }),
   ).toHaveAttribute('href', 'https://apps.microsoft.com/detail/9N0N11RTMWHM')
 
   await page.getByRole('button', { name: 'Selected', exact: true }).click()
   await expect(
     projectCard(page, 'Assure').getByRole('link', {
-      name: /View NST Platform/,
+      name: /NST Platform/,
     }),
   ).toHaveAttribute('href', 'https://www.nstcyber.ai/nst-platform')
   const experience = page.locator('#experience')
@@ -189,11 +263,11 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     experience.getByRole('heading', { name: 'NST Cyber' }),
   ).toHaveCount(2)
   await expect(
-    experience.getByRole('link', { name: 'View résumé →' }),
+    experience.getByRole('link', { name: 'View résumé' }),
   ).toHaveAttribute('href', '/resume')
 
   await expect(
-    page.getByRole('link', { name: 'divyang@divyang.dev →' }),
+    page.getByRole('link', { name: 'divyang@divyang.dev' }),
   ).toHaveAttribute('href', 'mailto:divyang@divyang.dev')
   const contact = page.locator('#contact')
   await expect(contact.getByRole('link', { name: /^GitHub/ })).toHaveAttribute(
@@ -213,7 +287,7 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Divyang Chauhan, Principal Software Engineer. I build software, from backend systems and cloud infrastructure to everyday desktop tools.',
+    'Divyang Chauhan, Principal Software Engineer. I build software with a focus on security and AI.',
   )
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
@@ -224,6 +298,65 @@ test('copy, anchors, outbound links, and metadata are correct', async ({
     'content',
     '#f6f7fb',
   )
+})
+
+test('the Shruti post links from the blog and the case study and keeps the benchmark in scope', async ({
+  page,
+}) => {
+  const path = '/blog/shruti-latency'
+  const title = "How I cut Shruti's wait after dictation by 95%"
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await loadPortfolio(page)
+  await projectCard(page, 'Shruti').getByRole('button').click()
+  await expect(
+    page
+      .getByRole('region', { name: 'Shruti case study' })
+      .getByRole('link', { name: title }),
+  ).toHaveAttribute('href', path)
+  await page.locator('#blog').getByRole('link', { name: title }).click()
+  await expect(page).toHaveURL(path)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+  await expect(page.locator('pre code')).toHaveText(
+    '// Replay 32 ms blocks after Stop.',
+  )
+  await expect(
+    page.getByRole('link', { name: 'Shruti', exact: true }),
+  ).toHaveAttribute('href', 'https://github.com/divyangchauhan/Shruti')
+  await expect(
+    page.getByRole('link', { name: /speech sample/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/ggml-org/whisper.cpp/blob/5ed76e9a079962f1c85cfce44edd325c27ef1f97/samples/jfk.wav',
+  )
+  const article = page.getByRole('article')
+  await expect(article).toContainText('the same Intel Core Ultra 9 285H CPU')
+  await expect(article).toContainText(
+    'The 95% figure is for the 11-second clip on this machine.',
+  )
+  const chart = page.getByRole('figure')
+  await expect(chart).toContainText('5 runs')
+  await expect(chart).toContainText('3 runs')
+  await expect(chart.locator('.latency-row strong')).toHaveText([
+    '1,576 ms',
+    '81 ms',
+    '5,148 ms',
+    '179 ms',
+  ])
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const bars = await chart
+      .locator('.latency-track span')
+      .evaluateAll((elements) =>
+        elements.map((bar) => bar.getBoundingClientRect().width),
+      )
+    for (const [i, ms] of [1576, 81, 5148, 179].entries()) {
+      expect(bars[i] / bars[2]).toBeCloseTo(ms / 5148, 3)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+  }
 })
 
 test('icons, manifest, and crawler files are served and consistent', async ({
@@ -245,7 +378,7 @@ test('icons, manifest, and crawler files are served and consistent', async ({
     '/robots.txt',
     '/sitemap.xml',
     '/indexnow-key.txt',
-    '/og-image-2026-12.png',
+    '/og-image-2026-12-30.png',
     '/assets/Divyang-Chauhan-Resume.pdf',
   ]
 
@@ -277,6 +410,9 @@ test('icons, manifest, and crawler files are served and consistent', async ({
   const sitemap = await (await page.request.get('/sitemap.xml')).text()
   expect(sitemap).toContain('<loc>https://www.divyang.dev</loc>')
   expect(sitemap).toContain('<loc>https://www.divyang.dev/resume</loc>')
+  expect(sitemap).toContain(
+    '<loc>https://www.divyang.dev/blog/shruti-latency</loc>',
+  )
   expect(sitemap).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/)
 
   const robots = await (await page.request.get('/robots.txt')).text()
@@ -309,6 +445,8 @@ test('each route serves its own metadata in the raw HTML', async ({
 
   const home = await head('/')
   const resume = await head('/resume')
+  const blog = await head('/blog')
+  const post = await head('/blog/shruti-latency')
 
   expect(home.title).toBe('Divyang Chauhan — Principal Software Engineer')
   expect(home.canonical).toBe('https://www.divyang.dev')
@@ -323,22 +461,33 @@ test('each route serves its own metadata in the raw HTML', async ({
   expect(resume.meta['og:title']).toBe('Résumé — Divyang Chauhan')
   expect(resume.meta['og:description']).not.toBe(home.meta['og:description'])
 
+  expect(blog.title).toBe('Blog — Divyang Chauhan')
+  expect(blog.canonical).toBe('https://www.divyang.dev/blog')
+  expect(blog.meta['og:url']).toBe(blog.canonical)
+  expect(post.title).toContain('How I cut Shruti')
+  expect(post.canonical).toBe('https://www.divyang.dev/blog/shruti-latency')
+  expect(post.meta['og:url']).toBe(post.canonical)
+  expect(post.meta['og:type']).toBe('article')
+  expect(post.meta['og:description']).toContain('11-second clip')
+
   // Next merges metadata shallowly, so a page that declares its own openGraph
   // or twitter object silently drops the site-wide card image unless it spreads
-  // it back in. Both routes must still carry a full large-summary card.
+  // it back in. Every route must still carry a full large-summary card.
   for (const [name, route] of [
     ['home', home],
     ['resume', resume],
+    ['blog', blog],
+    ['post', post],
   ]) {
     expect(route.meta['og:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-image-2026-12-30.png',
     )
     expect(route.meta['og:image:width'], name).toBe('1200')
     expect(route.meta['og:image:height'], name).toBe('630')
     expect(route.meta['og:site_name'], name).toBe('Divyang Chauhan')
     expect(route.meta['twitter:card'], name).toBe('summary_large_image')
     expect(route.meta['twitter:image'], name).toBe(
-      'https://www.divyang.dev/og-image-2026-12.png',
+      'https://www.divyang.dev/og-image-2026-12-30.png',
     )
   }
 
@@ -391,7 +540,7 @@ test('the social card matches the dimensions its meta tags declare', async ({
 }) => {
   await loadPortfolio(page)
 
-  const response = await page.request.get('/og-image-2026-12.png')
+  const response = await page.request.get('/og-image-2026-12-30.png')
   expect(response.headers()['content-type']).toBe('image/png')
 
   // Width and height live in the PNG's IHDR chunk, bytes 16-23.
@@ -427,6 +576,7 @@ for (const viewport of [
 
     for (const [label, id] of [
       ['projects', 'work'],
+      ['Blog', 'blog'],
       ['experience', 'experience'],
       ['skills', 'skills'],
     ]) {
@@ -452,7 +602,64 @@ for (const viewport of [
   })
 }
 
-for (const id of ['work', 'experience', 'skills']) {
+test('mobile navigation keeps the links visible and restores the brand on keyboard focus', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await loadPortfolio(page)
+  const brand = page.locator('.brand')
+  const projects = page.locator('.bp-navlinks a[href="#work"]')
+  await expect(brand).toBeInViewport()
+  await projects.click()
+  await expect(brand).not.toBeInViewport()
+  await expect(projects).toBeInViewport({ ratio: 1 })
+  await projects.click()
+  await expect(projects).toHaveAttribute('aria-current', 'location')
+  await projects.focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(brand).toBeFocused()
+  await expect(brand).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#top h1')).toBeInViewport()
+  await page.locator('.footer-line a').click()
+  await expect(brand).toBeInViewport({ ratio: 1 })
+})
+
+test('navigation tracks scrolling and distinguishes links that land at the bottom', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 1200 })
+  await loadPortfolio(page)
+  const current = page.locator('.bp-navlinks [aria-current="location"]')
+  await expect(current).toHaveCount(0)
+  await page.locator('.bp-navlinks a[href="#work"]').click()
+  await expect(current).toHaveAttribute('href', '#work')
+  await page.locator('#blog').evaluate((section) => section.scrollIntoView())
+  await expect(current).toHaveAttribute('href', '#blog')
+
+  for (const hash of ['#work', '#skills', '#contact', '#skills']) {
+    await page.locator(`.bp-navlinks a[href="${hash}"]`).click()
+    await expect(current).toHaveAttribute('href', hash)
+  }
+  await page
+    .locator('#experience')
+    .evaluate((element) => element.scrollIntoView())
+  await expect(current).toHaveAttribute('href', '#experience')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(current).toHaveCount(0)
+
+  // Contact has more space above its heading than the other sections.
+  await page.setViewportSize({ width: 740, height: 350 })
+  const contact = page.locator('.bp-navlinks a[href="#contact"]')
+  await contact.click()
+  await expect(current).toHaveAttribute('href', '#contact')
+  await contact.click()
+  await expect(current).toHaveAttribute('href', '#contact')
+})
+
+for (const id of ['work', 'blog', 'experience', 'skills']) {
   test(`browser Back from the résumé restores #${id} below the nav`, async ({
     page,
   }) => {
@@ -461,10 +668,17 @@ for (const id of ['work', 'experience', 'skills']) {
     await page.locator(`.bp-navlinks a[href="#${id}"]`).click()
     const heading = page.locator(`#${id} h2`)
     await expect(heading).toBeInViewport()
-    await page.getByRole('link', { name: 'resume', exact: true }).click()
+    await page
+      .locator('.bp-nav')
+      .getByRole('link', { name: 'Résumé', exact: true })
+      .click()
     await expect(page.locator('.bp-sheet')).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(`/#${id}`)
+    await expect(page.locator('.bp-navlinks [aria-current]')).toHaveAttribute(
+      'href',
+      `#${id}`,
+    )
     await expect(heading).toBeInViewport()
     await expect(async () => {
       const gap = await heading.evaluate(
@@ -484,7 +698,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/', { waitUntil: 'domcontentloaded' })
 
-  await page.getByRole('link', { name: 'resume' }).click()
+  await page.locator('.bp-nav').getByRole('link', { name: 'Résumé' }).click()
   await expect(page).toHaveURL(/\/resume$/)
   await expect(
     page.getByRole('heading', { level: 1, name: 'Divyang Chauhan' }),
@@ -494,35 +708,31 @@ test('résumé route renders, links back, and strips chrome for print', async ({
 
   // Check the HTML résumé content independently of the maintained PDF.
   const sheet = page.locator('.bp-sheet')
-  // The screen sheet and browser print output must both stay on one custom-size page.
+  // Screen text can reflow independently of the single printed page.
+  await page.evaluate(() => document.fonts.ready)
+  await expect(sheet.locator('li').first()).toHaveCSS('font-size', '16px')
   const sheetBounds = await sheet.boundingBox()
   expect(sheetBounds.width).toBeCloseTo((230 / 25.4) * 96, 0)
-  expect(sheetBounds.height).toBeCloseTo((297 / 25.4) * 96, 0)
-  await page.evaluate(() => document.fonts.ready)
-  const lineCount = (locator) =>
-    locator.evaluate((element) => {
-      const range = document.createRange()
-      range.selectNodeContents(element)
-      return new Set(
-        [...range.getClientRects()].map((rect) => Math.round(rect.top)),
-      ).size
-    })
-  expect(await lineCount(sheet.locator(':scope > p'))).toBe(3)
-  expect(await lineCount(sheet.locator('li').first())).toBe(2)
-  expect(await lineCount(sheet.locator('.bp-resume-skills p').first())).toBe(1)
+  const lastSkill = await sheet
+    .locator('.bp-resume-skills p')
+    .last()
+    .boundingBox()
+  expect(lastSkill.y + lastSkill.height).toBeLessThanOrEqual(
+    sheetBounds.y + sheetBounds.height,
+  )
   await expect(sheet).toContainText(
-    'Principal Software Engineer at NST Cyber with 5+ years of experience building and owning production backend systems, multi-tenant SaaS, cloud infrastructure, and platform migrations,',
+    'Principal Software Engineer at NST Cyber with 5+ years in backend systems, multi-tenant SaaS and cloud infrastructure.',
   )
   await expect(sheet).toContainText(
     'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo',
   )
   await expect(sheet).toContainText(
-    'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients',
+    'Shipped Assure v1 in 3 months. Wrote 80% of the code and onboarded the first 5 enterprise clients.',
   )
   await expect(sheet).not.toContainText('viem')
 
   // "Download PDF" serves the maintained file, not a window.print() dialog.
-  const download = page.getByRole('link', { name: '↓ Download PDF' })
+  const download = page.getByRole('link', { name: 'Download PDF' })
   await expect(download).toHaveAttribute(
     'href',
     '/assets/Divyang-Chauhan-Resume.pdf',
@@ -552,7 +762,7 @@ test('résumé route renders, links back, and strips chrome for print', async ({
   }))
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
 
-  await page.getByRole('link', { name: '← back to site' }).click()
+  await page.getByRole('link', { name: 'Back to site' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('#work')).toHaveCount(1)
 })
@@ -578,14 +788,14 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   expect(robots.length).toBeGreaterThan(0)
   expect(robots.every((rule) => rule.startsWith('noindex'))).toBe(true)
   await expect(
-    page.getByRole('heading', { level: 1, name: /drawing set/ }),
+    page.getByRole('heading', { level: 1, name: 'Page not found' }),
   ).toBeVisible()
-  await expect(page.getByText('SHEET NOT FOUND')).toBeVisible()
+  await expect(page.getByText('404', { exact: true })).toBeVisible()
 
   // One document is prerendered for every unmatched URL, so the path can only
   // be filled in on the client — it starts as a placeholder.
   const request = page.locator('.bp-404-req')
-  await expect(request).toHaveText('GET /no-such-page → 404▌')
+  await expect(request).toHaveText('GET /no-such-page → 404')
 
   // Every nav fragment belongs to a section of the home page, so from here they
   // have to travel there first rather than point at nothing on this document.
@@ -601,7 +811,10 @@ test('a missing URL gets a real 404 that reports the path and offers a way out',
   }
 
   const suggestions = page.getByRole('navigation', { name: 'Suggested pages' })
-  await expect(suggestions.getByRole('link')).toHaveCount(3)
+  await expect(suggestions.getByRole('link')).toHaveCount(4)
+  await expect(
+    suggestions.getByRole('link', { name: /Experience/ }),
+  ).toHaveAttribute('href', '/#experience')
   await suggestions.getByRole('link', { name: /Projects/ }).click()
   await expect(page).toHaveURL(/\/#work$/)
   await expect(page.locator('#work')).toHaveCount(1)
@@ -617,11 +830,134 @@ test('the 404 keeps the failed request legible at 320px', async ({ page }) => {
   }))
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
 
-  // The "→ 404" verdict is the point of that line, so at this width it wraps
-  // rather than being clipped by the ellipsis that serves wider screens.
+  // Keep both the failed path and the status visible on narrow screens.
   const clipped = await page.locator('.bp-404-req').evaluate((el) => ({
     scrollWidth: el.scrollWidth,
     clientWidth: el.clientWidth,
   }))
   expect(clipped.scrollWidth).toBeLessThanOrEqual(clipped.clientWidth)
+})
+
+for (const width of [320, 768, 1280]) {
+  test(`switching studies keeps the new content in view at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await loadPortfolio(page)
+    const first = projectCard(page, 'Assure')
+    const last = projectCard(page, 'Tigress')
+    await first.locator('button[aria-expanded]').click()
+    const filters = await page.locator('.filters').boundingBox()
+    const nav = await page.locator('.bp-nav').boundingBox()
+    const edge = nav.y + nav.height
+    expect(filters.y >= edge || filters.y + filters.height <= edge).toBe(true)
+    const toggle = last.locator('button[aria-expanded]')
+    await toggle.click()
+    await expect(
+      page.getByRole('region', { name: 'Assure case study' }),
+    ).toHaveCount(0)
+    const study = page.getByRole('region', { name: 'Tigress case study' })
+    await expect(study).toBeInViewport()
+    await expect(async () => {
+      const top = (await study.boundingBox()).y
+      expect(top).toBeGreaterThanOrEqual(
+        (await page.locator('.bp-nav').boundingBox()).height,
+      )
+      expect(top).toBeLessThan(540)
+    }).toPass({ timeout: 3000 })
+    await page.keyboard.press('Escape')
+    await expect(study).toHaveCount(0)
+    await expect(toggle).toBeFocused()
+    await expect(toggle).toBeInViewport()
+  })
+}
+
+test('a long missing URL keeps the 404 status visible on tablets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  const path = '/missing/' + 'a'.repeat(60)
+  await page.goto(path + '?token=private#fragment')
+  const report = page.getByRole('link', { name: 'Report by email' })
+  await expect(report).toHaveAttribute('href', /body=%2Fmissing%2F/)
+  expect(
+    new URL(await report.getAttribute('href')).searchParams.get('body'),
+  ).toBe(path)
+  const request = page.locator('.bp-404-req')
+  await expect(request).toContainText('/missing/' + 'a'.repeat(60))
+  expect(
+    await request
+      .locator('span')
+      .first()
+      .evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true)
+  expect(
+    await request.evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true)
+  await expect(request.getByText('→ 404', { exact: true })).toBeInViewport()
+})
+
+test('Tab follows the card row before entering an expanded study', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await loadPortfolio(page)
+  const toggle = projectCard(page, 'Assure').getByRole('button')
+  await toggle.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(projectCard(page, 'Assure').getByRole('link')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(projectCard(page, 'Shruti').getByRole('button')).toBeFocused()
+
+  await page.setViewportSize({ width: 375, height: 720 })
+  await expect(page.locator('.project:first-child + .bp-case')).toBeVisible()
+  await toggle.focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('button', { name: 'Close case study', exact: true }),
+  ).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeFocused()
+})
+
+test('a long 404 path can be read with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/missing/' + 'a'.repeat(400))
+  const path = page.locator('.bp-404-req span').first()
+  await expect(path).toHaveAttribute('tabindex', '0')
+  await page.getByRole('link', { name: 'contact', exact: true }).focus()
+  await page.keyboard.press('Tab')
+  await expect(path).toBeFocused()
+  await page.keyboard.press('End')
+  await expect
+    .poll(() => path.evaluate((node) => node.scrollTop))
+    .toBeGreaterThan(0)
+})
+
+test('mobile résumé actions stay available and print and download separately', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/resume')
+  await page.evaluate(() => {
+    window.print = () => {
+      window.printRequested = true
+    }
+    window.scrollTo(0, document.body.scrollHeight)
+  })
+  const print = page.getByRole('button', { name: 'Print' })
+  const download = page.getByRole('link', { name: 'Download PDF' })
+  await expect(print).toBeInViewport()
+  await expect(download).toBeInViewport()
+  await print.click()
+  await expect.poll(() => page.evaluate(() => window.printRequested)).toBe(true)
+  const pending = page.waitForEvent('download')
+  await download.click()
+  const file = await pending
+  expect(file.suggestedFilename()).toBe('Divyang-Chauhan-Resume.pdf')
+  expect(await file.failure()).toBeNull()
 })

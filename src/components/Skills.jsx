@@ -1,19 +1,55 @@
 const groups = [
   {
-    label: 'AI SYSTEMS',
-    body: 'Agent orchestration · tool calling · structured outputs · context isolation · evaluation harnesses · regression testing',
+    label: 'AI systems',
+    longNames: true,
+    items: [
+      'Agent orchestration',
+      'Tool calling',
+      'Structured outputs',
+      'Context isolation',
+      'Evaluation tools',
+      'Regression testing',
+    ],
   },
   {
-    label: 'LANGUAGES & DATABASES',
-    body: 'Python · TypeScript · JavaScript · SQL · PostgreSQL · MySQL · MongoDB · Redis',
+    label: 'Languages and databases',
+    items: [
+      'Python',
+      'TypeScript',
+      'JavaScript',
+      'SQL',
+      'PostgreSQL',
+      'MySQL',
+      'MongoDB',
+      'Redis',
+    ],
   },
   {
-    label: 'FRAMEWORKS',
-    body: 'Node.js · NestJS · Django REST Framework · Pydantic · GraphQL · React · Next.js',
+    label: 'Frameworks',
+    items: [
+      'Node.js',
+      'NestJS',
+      'Pydantic',
+      'GraphQL',
+      'React',
+      'Next.js',
+      'Django REST Framework',
+    ],
   },
   {
-    label: 'INFRASTRUCTURE & MESSAGING',
-    body: 'AWS · Kubernetes · Helm · Docker · Terraform · Airflow · CI/CD · Celery · Kafka · RabbitMQ',
+    label: 'Infrastructure and messaging',
+    items: [
+      'AWS',
+      'Kubernetes',
+      'Helm',
+      'Docker',
+      'Terraform',
+      'Airflow',
+      'CI/CD',
+      'Celery',
+      'Kafka',
+      'RabbitMQ',
+    ],
   },
 ]
 
@@ -24,8 +60,19 @@ export default function Skills() {
       <div className="skills-grid">
         {groups.map((group) => (
           <div key={group.label}>
-            <h4>{group.label}</h4>
-            <p>{group.body}</p>
+            <h3>{group.label}</h3>
+            <ul className={group.longNames ? 'long-names' : undefined}>
+              {group.items.map((item) => (
+                <li
+                  key={item}
+                  className={
+                    item === 'Django REST Framework' ? 'wide' : undefined
+                  }
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>

@@ -38,8 +38,9 @@ to run first — but it does need the browser once:
 pnpm exec playwright install chromium
 ```
 
-The suite is one spec covering layout at six widths, the case-study and filter
-interactions, per-route metadata, and the icon/manifest/crawler assets.
+The suite covers portfolio layouts, project filters, case studies, the blog,
+per-route metadata and static assets. It also runs the cookie example readers
+can download from the logout post.
 
 ## Generated assets
 
@@ -87,7 +88,7 @@ ownership proof. The workflow can also be run manually from GitHub Actions;
 src/
   app/                  # routes, layout, and per-route metadata
   components/           # the sections each route composes
-  data/                 # project copy and case studies
+  data/                 # project copy, case studies and the ordered blog index
   theme.js              # design tokens (colours, type, the section kicker)
   index.css             # portfolio styles, responsive layouts, and print rules
 public/                 # static assets, served from the site root
@@ -95,12 +96,19 @@ scripts/                # asset generators (see above)
 tests/                  # playwright spec
 ```
 
+## Adding a post
+
+Add the entry to `src/data/posts.js` and its static page under
+`src/app/blog/<slug>/page.jsx`. Use the shared `Article` and `articleMetadata`
+helpers. The homepage shows the first two entries. The full list lives at
+`/blog`. Add the illustration under `public/assets/` and update
+`public/sitemap.xml` and the blog and IndexNow tests.
+
 ## Conventions worth knowing
 
-**Preserve the existing design system.** Portfolio styles and CSS tokens live in
-`src/index.css`; the résumé, 404 page, and social-card generator also use
-`src/theme.js`. Keep responsive and print overrides in CSS, where inline styles
-cannot override them.
+**Preserve the existing design system.** The portfolio, résumé and 404 page
+share the styles and CSS variables in `src/index.css`. The social card generator
+reads its colors from `src/theme.js`. Keep responsive and print rules in CSS.
 
 **Next merges metadata shallowly.** A page exporting its own `openGraph` or
 `twitter` object replaces the layout's rather than merging into it, silently

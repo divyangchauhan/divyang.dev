@@ -1,9 +1,12 @@
 const icons = {
   pramana: (
     <>
-      <path fill="#095a5c" d="M2 1h12v9h-2v2h-2v2H6v-2H4v-2H2z" />
-      <path fill="#48d6bc" d="M4 3h8v6h-2v2H6V9H4z" />
-      <path fill="white" d="M7 4h2v4H7zM7 9h2v2H7z" />
+      <path
+        fill="#194491"
+        d="M4 0h5v1h2v2h1v6h-1v1h1v1h1v1h1v1h1v1h1v2h-3v-1h-1v-1h-1v-1h-1v-1H9v-1H3v-1H1V8H0V4h1V2h1V1h2z"
+      />
+      <path fill="#73afff" d="M4 2h4v1h2v5H8v1H4V8H2V4h2z" />
+      <path fill="white" d="M4 3h3v1H5v2H3V4h1z" />
     </>
   ),
   atlas: (
@@ -17,23 +20,41 @@ const icons = {
   ),
   diffvouch: (
     <>
-      <path fill="#322385" d="M1 2h14v12H1z" />
-      <path fill="#8263f8" d="M2 3h12v10H2z" />
-      <path fill="white" d="M3 7h4v2H3zM10 5h2v2h2v2h-2v2h-2V9H8V7h2z" />
+      <path fill="#322385" d="M0 1h16v14H0z" />
+      <path fill="#eee9ff" d="M1 4h14v10H1z" />
+      <path fill="#ad2d4e" d="M2 5h5v2H2z" />
+      <path fill="#047063" d="M10 7h2v2h2v2h-2v2h-2v-2H8V9h2z" />
+      <path fill="#ab98ff" d="M2 2h1v1H2zM4 2h1v1H4z" />
     </>
   ),
   tarpan: (
     <>
-      <path fill="#194491" d="M2 1h9v2h2v2h1v10H2z" />
-      <path fill="#73afff" d="M3 2h7v4h3v8H3z" />
-      <path fill="white" d="M5 7h6v1H5zM5 10h6v1H5z" />
+      <path fill="#194491" d="M0 4h3V0h8v1h1v1h1v2h3v11H0z" />
+      <path fill="#fff" d="M4 1h6v2h2v5h-2v1H6V8H4z" />
+      <path fill="#4577ce" d="M5 4h6v1H5zM5 6h4v1H5z" />
+      <path fill="#74afff" d="M1 6h1v1h1v1h2v1h1v1h4V9h1V8h2V7h1V6h1v8H1z" />
+      <path
+        fill="#cce4ff"
+        d="M1 13h1v-1h2v-1h1v-1h1v2H4v1H2v1H1zM10 10h1v1h1v1h2v1h1v1h-2v-1h-2v-1h-1z"
+      />
     </>
   ),
   tigress: (
     <>
-      <path fill="#095a5c" d="M2 2h4v2h4V2h4v11h-2v2H4v-2H2z" />
-      <path fill="#48d6bc" d="M3 5h10v7h-2v2H5v-2H3z" />
-      <path fill="#095a5c" d="M4 7h2v2H4zM10 7h2v2h-2zM7 10h2v2H7z" />
+      <path
+        fill="#075554"
+        d="M5 0h6v1h2v1h1v1h1v2h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z"
+      />
+      <path
+        fill="#56dec3"
+        d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z"
+      />
+      <path fill="#128075" d="M7 2h2v5h5v2H9v5H7V9H2V7h5z" />
+      <path
+        fill="#075554"
+        d="M7 6h2V5h1V4h1V3h1V2h2v2h-1v1h-1v1h-1v1h-1v2H7z"
+      />
+      <path fill="white" d="M4 4h2v2H4zM10 10h2v2h-2zM7 7h2v2H7z" />
     </>
   ),
   jobsieve: (
@@ -61,9 +82,16 @@ const icons = {
   ),
   'cooperative-ledger': (
     <>
-      <path fill="#322385" d="M2 1h12v14H2z" />
-      <path fill="#8263f8" d="M3 2h10v12H3z" />
-      <path fill="white" d="M5 4h6v1H5zM5 7h6v1H5zM5 10h6v1H5z" />
+      <path
+        fill="#322385"
+        d="M2 0h12v16H2zM0 3h3v2H0zM0 7h3v2H0zM0 11h3v2H0z"
+      />
+      <path fill="#9177ff" d="M3 1h10v14H3z" />
+      <path
+        fill="white"
+        d="M5 3h7v2H5zM5 7h2v2H5zM8 7h4v2H8zM5 10h2v2H5zM8 10h4v2H8z"
+      />
+      <path fill="#322385" d="M3 3h1v2H3zM3 7h1v2H3zM3 11h1v2H3z" />
     </>
   ),
   shruti: (
@@ -88,8 +116,8 @@ const icons = {
 export default function ProjectIcon({ id }) {
   return (
     <svg
-      width="36"
-      height="36"
+      width="32"
+      height="32"
       viewBox="0 0 16 16"
       shapeRendering="crispEdges"
       aria-hidden="true"

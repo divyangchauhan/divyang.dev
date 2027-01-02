@@ -1,15 +1,17 @@
 import Link from 'next/link'
-import { color, mono } from '../theme'
+import PrintButton from './PrintButton'
 
 const contactLinks = [
   { label: 'divyang@divyang.dev', href: 'mailto:divyang@divyang.dev' },
   { label: 'divyang.dev', href: 'https://divyang.dev' },
   {
     label: 'github.com/divyangchauhan',
+    short: 'GitHub',
     href: 'https://github.com/divyangchauhan',
   },
   {
     label: 'linkedin.com/in/divyangchauhan',
+    short: 'LinkedIn',
     href: 'https://linkedin.com/in/divyangchauhan',
   },
 ]
@@ -60,11 +62,11 @@ const experience = [
     role: 'Principal Software Engineer',
     dates: 'Sep 2026 – Present',
     bullets: [
-      'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo; unified Terraform, Ansible, and Helm into a shared infra repo and decoupled Assure CI/CD deploys from Terraform',
-      'Re-architected scan execution to offload Nuclei workloads from AWS to Contabo worker fleets via signed RabbitMQ jobs, adding live CPU/memory admission control across 5 hosts and decoupling TSM pipelines',
-      'Eliminated ~20/month production Airflow PostgreSQL crashes by isolating databases on dedicated 16 GiB EKS Karpenter nodes, raising memory limits, and fixing session pooling and health checks',
-      'Led reliability overhaul across 3 scan engines to eliminate silent failures and Nuclei OOMs across 18 workers',
-      'Built reusable, zero-drift AWS Terraform foundations for Diablo and Ifrit; standardized engineering across 90+ repos via Pants monorepos, an ORM/ODM audit, and shared agent tooling',
+      'Owned platform architecture and DevOps across 14 AWS accounts, Azure, and Contabo. Unified Terraform, Ansible and Helm in one repo. Separated Assure releases from Terraform.',
+      'Moved Nuclei scans to 5 Contabo hosts. Workers check CPU and memory before taking signed RabbitMQ jobs.',
+      'Stopped about 20 Airflow crashes a month. Fixed memory limits, pooling and health checks. Moved PostgreSQL to dedicated 16 GiB EKS Karpenter nodes.',
+      'Fixed silent failures and out-of-memory errors across 3 scan engines and 18 workers.',
+      'Built Terraform modules for Diablo and Ifrit. Standardized tooling with Pants across 90+ repositories.',
     ],
   },
   {
@@ -72,78 +74,52 @@ const experience = [
     role: 'Senior Backend Engineer',
     dates: 'Feb 2024 – Sep 2026',
     bullets: [
-      'Led splitting of monolithic NestJS backend into horizontally scalable API and single instance automation services: established the monorepo and migrated 57K+ production events across databases with ~1 minute of downtime',
-      'Built Atlas’s NestJS backend from scratch, designing runtime-configurable event ingestion across 3 production EVM chains, using Node.js EventEmitter for asynchronous downstream processing by 23+ consumers',
-      'Caught an unbounded RPC hot-path dependency during code review and rebuilt the path around synchronized database reads, removing the DoS risk before production',
-      'Automated dispute progression and juror staking across networks; used transaction simulation and batched calls to improve execution reliability and reduce cost by ~22%',
+      'Split the NestJS API from automation. Migrated 57,000+ events with about a minute of downtime.',
+      'Built Atlas in NestJS to relay events from 3 EVM chains to 23+ consumers. New contracts need no release.',
+      'Removed a denial-of-service risk by replacing unbounded RPC calls with synchronized database reads.',
+      'Cut dispute and staking costs by about 22% with transaction simulation and batched calls.',
     ],
   },
   {
     company: 'NST Cyber, Remote',
-    role: 'Software Engineer Team Lead',
+    role: 'Software Engineer, Team Lead',
     dates: 'Jan 2023 – Feb 2024',
     bullets: [
-      'Led a cross-functional team of 9 building Assure v2, a multi-tenant vulnerability-triage and threat-surface management platform sold directly to multinational banks and white-labeled by cybersecurity resellers',
-      'Built an AI-assisted APT attribution workflow using the OpenAI API to map threat-surface to threat actors',
-      'Replatformed Assure from OutSystems, eliminating ~$200K/year in platform costs while enabling 3-level tenancy, data isolation modes, and white-labeling; authored ~70% of the backend and shipped in six months',
-      'Architected Assure v2’s authorization model using CASL.js: 5-role hierarchical RBAC plus ABAC (Attribute-Based Access Control), tenant isolation, and per-user project access',
-      "Wrote Terraform for Assure v2's core AWS infrastructure, reducing deployment time from ~2 hours to 10–15 minutes; introduced Cypress E2E tests, reducing full regression from hours to under 30 minutes",
+      'Led a team of 9 building Assure v2 for multinational banks and cybersecurity resellers.',
+      'Built an APT attribution workflow with the OpenAI API to match threats to specific groups.',
+      'Replaced OutSystems, saving about $200,000 a year. Wrote about 70% of the backend and shipped in six months with three tenancy levels, data isolation and reseller branding.',
+      'Used CASL.js for five-role RBAC, attribute checks and per-user project access.',
+      'Terraform cut 2-hour AWS deploys to 10 to 15 minutes. Cypress cut tests to under 30 minutes.',
     ],
   },
   {
-    company: '',
+    company: 'NST Cyber, Remote',
     role: 'Software Engineer',
     dates: 'Mar 2021 – Jan 2023',
     bullets: [
-      'Delivered Assure v1 concept to production in 3 months, authoring 80% of codebase and onboarding first 5 enterprise clients; rapid adoption exceeded platform limits, driving decision to rebuild on scalable architecture',
-      "Developed Tigress's Django REST Framework backend from scratch; designed a MySQL schema supporting 10M+ records and created a serializer abstraction that reduced new endpoint development time by 60%",
-      "Eliminated distributed-task bottleneck in Tigress's scanning engine by architecting cross-instance Celery dispatch, reducing scan time by 75%",
+      'Shipped Assure v1 in 3 months. Wrote 80% of the code and onboarded the first 5 enterprise clients.',
+      'Built Tigress with Django REST Framework and MySQL for over 10 million records. Reusable serializers cut endpoint development time by 60%.',
+      'Cut scan time by 75% by distributing Celery tasks across Tigress servers.',
     ],
   },
 ]
 
 export default function Resume() {
   return (
-    <div
-      className="bp-resume-page"
-      style={{ color: color.ink, padding: '28px 20px 60px' }}
-    >
-      <div
-        className="bp-no-print"
-        style={{
-          width: '230mm',
-          maxWidth: '100%',
-          margin: '0 auto 20px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 16,
-        }}
-      >
-        <Link
-          href="/"
-          style={{ fontFamily: mono, fontSize: 13, color: color.muted }}
-        >
-          ← back to site
+    <main className="bp-resume-page">
+      <div className="bp-no-print resume-actions">
+        <Link href="/">
+          <span aria-hidden="true">← </span>Back
+          <span className="back-detail"> to site</span>
         </Link>
+        <PrintButton />
         {/* The maintained PDF is built from the separate LaTeX résumé source. */}
         <a
+          className="action primary"
           href="/assets/Divyang-Chauhan-Resume.pdf"
           download
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            background: color.accent,
-            color: '#fff',
-            fontWeight: 600,
-            fontSize: 14,
-            padding: '11px 20px',
-            borderRadius: 8,
-            textDecoration: 'none',
-          }}
         >
-          ↓ Download PDF
+          <span aria-hidden="true">↓</span> Download PDF
         </a>
       </div>
 
@@ -151,9 +127,16 @@ export default function Resume() {
         <header className="bp-resume-header">
           <h1>Divyang Chauhan</h1>
           <div className="bp-resume-contacts">
-            {contactLinks.map(({ label, href }) => (
+            {contactLinks.map(({ label, short, href }) => (
               <a key={label} href={href}>
-                {label}
+                {short ? (
+                  <>
+                    <span className="contact-full">{label}</span>
+                    <span className="contact-short">{short}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </a>
             ))}
           </div>
@@ -161,18 +144,16 @@ export default function Resume() {
 
         <SectionLabel>SUMMARY</SectionLabel>
         <p>
-          Principal Software Engineer at NST Cyber with 5+ years of experience
-          building and owning production backend systems, multi-tenant SaaS,
-          cloud infrastructure, and platform migrations, with hands-on Applied
-          AI experience across tool-using agent systems and evaluation
-          harnesses. Led a 9-person team shipping security software for
-          multinational banks. OSCP certified.
+          Principal Software Engineer at NST Cyber with 5+ years in backend
+          systems, multi-tenant SaaS and cloud infrastructure. Led a team of 9
+          in bank security. Built AI agents and evaluation tools. OSCP
+          certified.
         </p>
 
         <SectionLabel>PROFESSIONAL EXPERIENCE</SectionLabel>
         {experience.map(({ company, role, dates, bullets }) => (
           <div className="bp-resume-entry bp-avoid-break" key={role}>
-            {company && <h3>{company}</h3>}
+            <h3>{company}</h3>
             <div className="bp-resume-row">
               <h4>{role}</h4>
               <span className="bp-resume-date">{dates}</span>
@@ -198,6 +179,6 @@ export default function Resume() {
           ))}
         </div>
       </article>
-    </div>
+    </main>
   )
 }
